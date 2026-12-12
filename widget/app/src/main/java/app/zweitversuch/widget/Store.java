@@ -24,7 +24,7 @@ final class Store {
     }
 
     static String site(Context c) {
-        return "https://" + p(c).getString(OWNER, "").toLowerCase(java.util.Locale.ROOT) + ".github.io/zweitversuch/";
+        return "https://" + p(c).getString(OWNER, "").toLowerCase(java.util.Locale.ROOT) + ".github.io/FLECTURE/";
     }
 
     /** GitHub'dan çeker. Ana thread'de çağrılmaz. Başarılıysa null, değilse gösterilecek hata. */

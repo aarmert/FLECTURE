@@ -35,7 +35,7 @@ public class SetupActivity extends Activity {
 
         SharedPreferences p = Store.p(this);
         owner.setText(p.getString(Store.OWNER, ""));
-        repo.setText(p.getString(Store.REPO, "zweitversuch-data"));
+        repo.setText(p.getString(Store.REPO, "FLECTURE-data"));
         if (!p.getString(Store.TOKEN, "").isEmpty()) token.setHint("Token kayıtlı (değiştirmek için yaz)");
 
         save.setOnClickListener(v -> save());
