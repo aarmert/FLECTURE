@@ -983,12 +983,12 @@ var COURSE = {F:"FUB", G:"GDÜ", E:"GKI"};
 var CFG = {
   F:{start:"2026-12-07", deadline:"2027-02-16", exam:new Date(2027,1,23,11,0), examText:"Salı 23.02.2027 · 11:00 · yazılı", code:"7313706"},
   G:{start:"2026-12-07", deadline:"2027-03-18", exam:new Date(2027,2,25,8,0), examText:"Perşembe 25.03.2027 · 08:00 · yazılı", code:"7310401"},
-  E:{start:"2026-12-07", deadline:"2027-03-04", exam:new Date(2027,2,11,0,0), examText:"Tarih henüz belli değil · geçici 11.03.2027 (WS sınavları hep Mart'ta oldu)", code:"2400158"}
+  E:{start:"2026-12-07", deadline:"2027-03-01", exam:new Date(2027,2,8,0,0), examText:"Pazartesi 08.03.2027", code:"2400158"}
 };
 var PERIODS = [
   {from:"2026-12-07", to:"2027-02-22", share:{F:.6, G:.2, E:.2}, days:["F","F","F","G","E"], name:"FUB dönemi", text:"Pzt–Çar FUB · Per GDÜ · Cum GKI"},
-  {from:"2027-02-23", to:"2027-03-11", share:{F:0, G:.2, E:.8}, days:["E","E","E","E","G"], name:"GKI dönemi", text:"Pzt–Per GKI · Cum GDÜ"},
-  {from:"2027-03-12", to:"2027-03-25", share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ finali", text:"her gün GDÜ"}
+  {from:"2027-02-23", to:"2027-03-08", share:{F:0, G:.2, E:.8}, days:["E","E","E","E","G"], name:"GKI dönemi", text:"Pzt–Per GKI · Cum GDÜ"},
+  {from:"2027-03-09", to:"2027-03-25", share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ finali", text:"her gün GDÜ"}
 ];
 /* GKI'den çekilince: o günden sonra geçerli paylar (Cuma FUB+GDÜ yarı yarıya, GKI dönemi GDÜ'ye) */
 var OFFP = [
@@ -1117,12 +1117,12 @@ var MOCKS = [
   {id:"g-u3", c:"G", name:"GDÜ Übung-denemesi 3", tag:"Übung", plan:"2027-03-12", max:120, groups:null, note:"GKI sınavından sonra."},
   {id:"k-a1", c:"E", name:"GKI Altklausur WS 22/23 (10.03.2023)", tag:"BENZER", plan:"2027-02-12", max:92, groups:null, note:"Eski format (92 P). Ders: ILIAS › Altklausuren."},
   {id:"k-a2", c:"E", name:"GKI Altklausur SS 23 (18.09.2023)", tag:"BENZER", plan:"2027-02-19", max:92, groups:null, note:"Eski format (92 P)."},
-  {id:"k-a3", c:"E", name:"GKI Altklausur WS 23/24 (07.03.2024)", tag:"BENZER", plan:"2027-02-26", max:92, groups:null, note:"Musterlösung de ILIAS'ta var."},
-  {id:"k-a4", c:"E", name:"GKI Altklausur SS 24 (17.09.2024)", tag:"YENI", plan:"2027-03-01", max:75, groups:null, note:"Yeni format: 75 P, 37,5 ile geçilir, 100 dk."},
-  {id:"k-a5", c:"E", name:"GKI Altklausur WS 24/25 (21.03.2025)", tag:"YENI", plan:"2027-03-03", max:75, groups:null, note:"İngilizce versiyonu da ILIAS'ta."},
-  {id:"k-a6", c:"E", name:"GKI Altklausur SS 25 (16.09.2025)", tag:"YENI", plan:"2027-03-05", max:75, groups:null},
-  {id:"k-a7", c:"E", name:"GKI Altklausur WS 25/26 (27.03.2026)", tag:"YENI", plan:"2027-03-08", max:75, groups:null},
-  {id:"k-a8", c:"E", name:"GKI Altklausur SS 26 (14.09.2026)", tag:"YENI", plan:"2027-03-10", max:75, groups:null, note:"En yeni; sınavdan hemen önce son prova."},
+  {id:"k-a3", c:"E", name:"GKI Altklausur WS 23/24 (07.03.2024)", tag:"BENZER", plan:"2027-02-24", max:92, groups:null, note:"Musterlösung de ILIAS'ta var."},
+  {id:"k-a4", c:"E", name:"GKI Altklausur SS 24 (17.09.2024)", tag:"YENI", plan:"2027-02-26", max:75, groups:null, note:"Yeni format: 75 P, 37,5 ile geçilir, 100 dk."},
+  {id:"k-a5", c:"E", name:"GKI Altklausur WS 24/25 (21.03.2025)", tag:"YENI", plan:"2027-03-01", max:75, groups:null, note:"İngilizce versiyonu da ILIAS'ta."},
+  {id:"k-a6", c:"E", name:"GKI Altklausur SS 25 (16.09.2025)", tag:"YENI", plan:"2027-03-03", max:75, groups:null},
+  {id:"k-a7", c:"E", name:"GKI Altklausur WS 25/26 (27.03.2026)", tag:"YENI", plan:"2027-03-04", max:75, groups:null},
+  {id:"k-a8", c:"E", name:"GKI Altklausur SS 26 (14.09.2026)", tag:"YENI", plan:"2027-03-05", max:75, groups:null, note:"En yeni; sınavdan hemen önce son prova."},
   {id:"g-y1", c:"G", name:"AK 15.08.2025", tag:"YENI", plan:"2027-03-16", max:120, groups:null},
   {id:"g-y2", c:"G", name:"AK 27.03.2026", tag:"YENI", plan:"2027-03-18", max:120, groups:null}
 ];
