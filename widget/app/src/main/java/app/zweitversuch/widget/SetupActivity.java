@@ -43,7 +43,7 @@ public class SetupActivity extends Activity {
         pin.setOnClickListener(v -> {
             AppWidgetManager m = AppWidgetManager.getInstance(this);
             if (m.isRequestPinAppWidgetSupported()) m.requestPinAppWidget(new ComponentName(this, StatusWidget.class), null, null);
-            else out.setText("Bu ana ekran otomatik eklemeyi desteklemiyor. Ana ekrana uzun bas › Widget'lar › Zweitversuch.");
+            else out.setText("Bu ana ekran otomatik eklemeyi desteklemiyor. Ana ekrana uzun bas › Widget'lar › FLECTURE.");
         });
 
         if (!fromLink(getIntent()) && Store.configured(this)) test();

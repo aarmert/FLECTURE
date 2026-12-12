@@ -1,6 +1,6 @@
-# Zweitversuch
+# FLECTURE
 
-FUB, GDÜ ve EMFW için çalışma sitesi. Tek dosya (`index.html`), GitHub Pages ile yayında.
+**FLECTURE** = follow_lecture / fuck lecture. FUB, GDÜ ve GKI için çalışma sitesi. Tek dosya (`index.html`), GitHub Pages ile yayında.
 
 - İlerleme bu repoda **durmaz**. Site, private `FLECTURE-data` reposundaki `data.json`'a senin token'ınla yazar (Genel › Senkron).
 - Token sadece kullandığın tarayıcıda saklanır, bu repoya hiçbir zaman girmez.
@@ -15,6 +15,6 @@ Ana ekranda ders başına plana göre kaç gün önde / geride olduğunu göster
 
 - **Kurulum:** telefonda [zweitversuch-widget.apk](../../releases/download/widget/zweitversuch-widget.apk) dosyasını indirip kur (tarayıcıya "bilinmeyen uygulama yükleme" izni gerekir).
 - **Bağlama:** telefonda siteyi aç › Genel › Senkron › **Android widget'ına aktar**. Repo ve token uygulamaya geçer; elle yazmak gerekmez.
-- **Ekleme:** uygulamada "Ana ekrana widget ekle" ya da ana ekrana uzun bas › Widget'lar › Zweitversuch.
+- **Ekleme:** uygulamada "Ana ekrana widget ekle" ya da ana ekrana uzun bas › Widget'lar › FLECTURE.
 - Widget 30 dakikada bir kendini yeniler (Android'in izin verdiği en kısa aralık). Sağ üstteki `↻`'ye dokununca hemen yeniler, başka bir yerine dokununca siteyi açar.
 - `widget/` altında bir şey değişince `.github/workflows/widget.yml` APK'yı yeniden derler ve aynı linke koyar. İmza anahtarı repoda değil, `WIDGET_KS_B64` / `WIDGET_KS_PASS` secret'larında durur.

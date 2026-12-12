@@ -23,7 +23,7 @@
             android:layout_weight="1"
             android:fontFamily="monospace"
             android:singleLine="true"
-            android:text="~/zweitversuch"
+            android:text="~/FLECTURE"
             android:textColor="#7CC4BD"
             android:textSize="11sp" />
 

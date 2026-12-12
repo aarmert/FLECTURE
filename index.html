@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Zweitversuch</title>
+<title>FLECTURE</title>
 <style>
 /* JetBrains Mono NL 2.242 — SIL Open Font License 1.1 (github.com/JetBrains/JetBrainsMono).
    Alt küme: Latin, Latin-1, Latin Ext-A (ğ ş ı İ ä ö ü ß), noktalama, oklar, kutu çizgileri, bloklar, geometrik şekiller. 400 + 700. */
@@ -1650,7 +1650,7 @@ function toggleWin(w){
 }
 
 var TOPBAR_HTML = '<nav class="tmux" aria-label="Bölümler">'+
-  '<button class="home" type="button" data-act="home" title="Şimdi" aria-label="Ana sayfa: Şimdi"><span>~</span><span class="hl">/zweitversuch</span></button>'+
+  '<button class="home" type="button" data-act="home" title="Şimdi" aria-label="Ana sayfa: Şimdi"><span>~</span><span class="hl">/FLECTURE</span></button>'+
   '<div class="tabs" role="tablist" id="taskbtns" aria-label="Sekmeler"></div>'+
   '<div class="tray"><span class="cd" id="tray-cd"></span>'+
   '<button class="wbtn" type="button" data-act="wmax" title="Geniş / dar görünüm" aria-label="Geniş / dar görünüm">↔</button>'+
@@ -1721,13 +1721,13 @@ function renderInfo(){
     !tc ? (state.off[key(t)] ? "Bugün tatil. Çalışırsan ileri geçersin." : "Hafta sonu boş. Çalışırsan ileri geçersin.") :
     "Bugün önerilen: "+cname(tc)+" · "+(DAYMIN/60)+" saat (istersen başka ders).";
   var bwi = bonusWeek(t); if (bwi) line += " Bonus haftası: teslim "+dmy(D(bwi.plan)).replace(/\.$/, "")+" (Bonus sekmesi).";
-  $("info").innerHTML = win({id:"info", icon:"clock", title:"Zweitversuch — Sayaç",
+  $("info").innerHTML = win({id:"info", icon:"clock", title:"FLECTURE — Sayaç",
     body:artSafe("logo")+'<div class="exams">'+["F","E","G"].map(function(c){
         if (c === "E" && state.emfwOff) return '<fieldset class="gb exam off"><legend>GKI</legend><span class="big">—<small>çekildin</small></span><span class="when">'+dmy(D(state.emfwOff))+' itibarıyla plandan çıktı</span></fieldset>';
         return '<fieldset class="gb exam"><legend>'+COURSE[c]+(CFG[c].code ? " · "+CFG[c].code : "")+'</legend><span class="big">'+days(c)+'</span><span class="when">'+CFG[c].examText+'</span></fieldset>';
       }).join("")+'</div>'+
       '<div class="info"><span class="ibadge">i</span><span><b>'+esc(p ? p.name+" · "+p.text : t < start ? "Hazırlık haftası" : "Plan bitti")+'</b>'+esc(line)+'</span></div>',
-    sb:'<span id="sync"></span><span id="lastsave"></span><span class="grow">KIT Elektrotechnik · Zweitversuch</span>'});
+    sb:'<span id="sync"></span><span id="lastsave"></span><span class="grow">KIT Elektrotechnik · FLECTURE</span>'});
   syncLine();
   var df = calDays("F"), de = calDays("E"), dg = calDays("G");
   $("tray-cd").innerHTML = "FUB <b>"+Math.max(0,df)+"</b>"+(state.emfwOff ? "" : " · GKI <b>"+Math.max(0,de)+"</b>")+" · GDÜ <b>"+Math.max(0,dg)+"</b> gün";
@@ -2051,17 +2051,17 @@ function renderSyncBox(){
    Kullanım: artBlock("F", "F") → <pre class="art F">…</pre>  ·  asciiBar(0.4, 10) → "████░░░░░░" */
 function artJ(a){ return a.join("\n"); }
 var ART = {
-  /* Logo: "ZWEITVERSUCH" piksel harflerle + imleç (_); dar: ZWEIT + versuch_ */
+  /* Logo: "FLECTURE" piksel harflerle + imleç (_) */
   logo: {
-    w: artJ([  /* 53×3 */
-      "▀▀█ █   █ █▀▀ █ ▀█▀ █   █ █▀▀ █▀▄ █▀▀ █ █ █▀▀ █ █    ",
-      "▄▀  █▄▀▄█ █▀  █  █   █ █  █▀  █▀▄ ▀▀█ █ █ █   █▀█    ",
-      "▀▀▀ ▀   ▀ ▀▀▀ ▀  ▀    ▀   ▀▀▀ ▀ ▀ ▀▀▀ ▀▀▀ ▀▀▀ ▀ ▀ ▀▀▀"
+    w: artJ([  /* 35×3 */
+      "█▀▀ █   █▀▀ █▀▀ ▀█▀ █ █ █▀▄ █▀▀    ",
+      "█▀  █   █▀  █    █  █ █ █▀▄ █▀     ",
+      "▀   ▀▀▀ ▀▀▀ ▀▀▀  ▀  ▀▀▀ ▀ ▀ ▀▀▀ ▀▀▀"
     ]),
-    n: artJ([  /* 28×3 */
-      "▀▀█ █   █ █▀▀ █ ▀█▀         ",
-      "▄▀  █▄▀▄█ █▀  █  █          ",
-      "▀▀▀ ▀   ▀ ▀▀▀ ▀  ▀  versuch_"
+    n: artJ([  /* 31×3 */
+      "█▀▀ █   █▀▀ █▀▀ ▀█▀ █ █ █▀▄ █▀▀",
+      "█▀  █   █▀  █    █  █ █ █▀▄ █▀ ",
+      "▀   ▀▀▀ ▀▀▀ ▀▀▀  ▀  ▀▀▀ ▀ ▀ ▀▀▀"
     ])
   },
   /* FUB: pn-geçişi bant diyagramı (Ec / Ef / Ev, elektron ▄, boşluk o) */
@@ -2957,7 +2957,7 @@ document.addEventListener("click", function(e){
   else if (act === "offxmas"){ ["2026-12-24","2026-12-25","2026-12-31","2027-01-01"].forEach(function(k){ state.off[k] = true; }); invalidate(); save(); renderAll(); }
   else if (act === "offdel"){ delete state.off[b.dataset.d]; save(); renderAll(); }
   else if (act === "download"){
-    var d = new Date(), stamp = key(d), fname = "zweitversuch-yedek-"+stamp+".json", txt = JSON.stringify(state, null, 1), cm = $("copy-msg");
+    var d = new Date(), stamp = key(d), fname = "flecture-yedek-"+stamp+".json", txt = JSON.stringify(state, null, 1), cm = $("copy-msg");
     var plain = function(){
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([txt], {type:"application/json"})); a.download = fname;
