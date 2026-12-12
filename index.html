@@ -14,7 +14,7 @@
    Zweitversuch v4 — tema: sakin terminal / TUI
    Fikir: tek düz zemin; paneller sadece ince çerçeve (lazygit/tmux),
    başlık üst çizginin üstünde. Renkler bir terminalin ANSI paleti gibi:
-   yeşil = FUB, mavi = GDÜ, mor = EMFW, sarı = Bonus, camgöbeği = vurgu,
+   yeşil = FUB, mavi = GDÜ, mor = GKI, sarı = Bonus, camgöbeği = vurgu,
    kırmızı = geride, turuncu = tekrar zamanı. Gradient, gölge, parlama yok.
    Boşluk ölçeği: 4 · 8 · 12 · 16 · 20 px (--gap = 8px).
    ================================================================ */
@@ -84,7 +84,7 @@ small{font-size:12px}
 /* sekme / ders bağlam rengi */
 #tab-fub{--tc:var(--c-F)}
 #tab-gdu{--tc:var(--c-G)}
-#tab-emfw{--tc:var(--c-E)}
+#tab-gki{--tc:var(--c-E)}
 #tab-bonus{--tc:var(--c-B)}
 
 /* ---------- sayfa düzeni ---------- */
@@ -254,9 +254,6 @@ fieldset.gb.exam.off .big{color:var(--muted)}
 
 /* lejant */
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;line-height:1.5;color:var(--muted)}
-/* gizli düğme: EMFW sekmesinin en altı, sağ köşe. Görünmez; dokununca EMFW plandan çıkar (geri alması aynı sekmede). */
-.hid{display:flex;justify-content:flex-end;margin-top:6px}
-.hid button{width:56px;height:44px;margin:0;padding:0;border:0;background:transparent;opacity:0;cursor:default;-webkit-tap-highlight-color:transparent}
 .legend>span{display:inline-flex;align-items:center;gap:6px}
 .legend b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border:1px solid var(--line);border-radius:3px;color:var(--fg);font-size:11.5px;font-weight:700}
 
@@ -364,7 +361,7 @@ input[type="checkbox"]:hover{border-color:var(--fg)}
 .tbb[aria-selected="true"]::after{content:"*"}
 .tbb[data-tab="fub"]{--tc:var(--c-F)}
 .tbb[data-tab="gdu"]{--tc:var(--c-G)}
-.tbb[data-tab="emfw"]{--tc:var(--c-E)}
+.tbb[data-tab="gki"]{--tc:var(--c-E)}
 .tbb[data-tab="bonus"]{--tc:var(--c-B)}
 .tray{flex:none;display:flex;align-items:center;padding:0 14px 0 10px;color:var(--muted);font-size:12.5px}
 .tray .cd b{color:var(--fg);font-weight:700}
@@ -963,7 +960,7 @@ body[data-tab="simdi"] #info{order:2}
   <section class="tab" id="tab-simdi"></section>
   <section class="tab" id="tab-fub" hidden></section>
   <section class="tab" id="tab-gdu" hidden></section>
-  <section class="tab" id="tab-emfw" hidden></section>
+  <section class="tab" id="tab-gki" hidden></section>
   <section class="tab" id="tab-bonus" hidden></section>
   <section class="tab" id="tab-deneme" hidden></section>
   <section class="tab" id="tab-genel" hidden></section>
@@ -982,21 +979,21 @@ var STAGE = ["—","Anladım","Bakmadan","Tekrar","Süreli"];
 var SHORT = ["","1","2","3","4"];
 var VAL = [0, .2, .6, .85, 1];
 var CS = ["F","G","E"];
-var COURSE = {F:"FUB", G:"GDÜ", E:"EMFW"};
+var COURSE = {F:"FUB", G:"GDÜ", E:"GKI"};
 var CFG = {
   F:{start:"2026-12-07", deadline:"2027-02-16", exam:new Date(2027,1,23,11,0), examText:"Salı 23.02.2027 · 11:00 · yazılı", code:"7313706"},
   G:{start:"2026-12-07", deadline:"2027-03-18", exam:new Date(2027,2,25,8,0), examText:"Perşembe 25.03.2027 · 08:00 · yazılı", code:"7310401"},
-  E:{start:"2026-12-07", deadline:"2027-03-04", exam:new Date(2027,2,11,0,0), examText:"Perşembe 11.03.2027", code:""}
+  E:{start:"2026-12-07", deadline:"2027-03-04", exam:new Date(2027,2,11,0,0), examText:"Tarih henüz belli değil · geçici 11.03.2027 (WS sınavları hep Mart'ta oldu)", code:"2400158"}
 };
 var PERIODS = [
-  {from:"2026-12-07", to:"2027-02-22", share:{F:.6, G:.2, E:.2}, days:["F","F","F","G","E"], name:"FUB dönemi", text:"Pzt–Çar FUB · Per GDÜ · Cum EMFW"},
-  {from:"2027-02-23", to:"2027-03-11", share:{F:0, G:.2, E:.8}, days:["E","E","E","E","G"], name:"EMFW dönemi", text:"Pzt–Per EMFW · Cum GDÜ"},
+  {from:"2026-12-07", to:"2027-02-22", share:{F:.6, G:.2, E:.2}, days:["F","F","F","G","E"], name:"FUB dönemi", text:"Pzt–Çar FUB · Per GDÜ · Cum GKI"},
+  {from:"2027-02-23", to:"2027-03-11", share:{F:0, G:.2, E:.8}, days:["E","E","E","E","G"], name:"GKI dönemi", text:"Pzt–Per GKI · Cum GDÜ"},
   {from:"2027-03-12", to:"2027-03-25", share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ finali", text:"her gün GDÜ"}
 ];
-/* EMFW'den çekilince: o günden sonra geçerli paylar (Cuma FUB+GDÜ yarı yarıya, EMFW dönemi GDÜ'ye) */
+/* GKI'den çekilince: o günden sonra geçerli paylar (Cuma FUB+GDÜ yarı yarıya, GKI dönemi GDÜ'ye) */
 var OFFP = [
-  {share:{F:.7, G:.3, E:0}, days:["F","F","F","G","FG"], name:"FUB dönemi · EMFW'siz", text:"Pzt–Çar FUB · Per GDÜ · Cum FUB + GDÜ"},
-  {share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ dönemi · EMFW yerine", text:"her gün GDÜ"},
+  {share:{F:.7, G:.3, E:0}, days:["F","F","F","G","FG"], name:"FUB dönemi · GKI'siz", text:"Pzt–Çar FUB · Per GDÜ · Cum FUB + GDÜ"},
+  {share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ dönemi · GKI yerine", text:"her gün GDÜ"},
   null
 ];
 var DAYMIN = 240, WEEKMIN = 1200;
@@ -1117,13 +1114,55 @@ var MOCKS = [
   {id:"f-u2", c:"F", name:"FUB Übung-denemesi · Ü1–13 karışık", tag:"Übung", plan:"2027-02-16", max:"", groups:null, note:"Son FUB denemesi."},
   {id:"g-u1", c:"G", name:"GDÜ Übung-denemesi 1", tag:"Übung", plan:"2027-01-21", max:120, groups:null},
   {id:"g-u2", c:"G", name:"GDÜ Übung-denemesi 2", tag:"Übung", plan:"2027-02-04", max:120, groups:null},
-  {id:"g-u3", c:"G", name:"GDÜ Übung-denemesi 3", tag:"Übung", plan:"2027-03-12", max:120, groups:null, note:"EMFW sınavından sonra."},
+  {id:"g-u3", c:"G", name:"GDÜ Übung-denemesi 3", tag:"Übung", plan:"2027-03-12", max:120, groups:null, note:"GKI sınavından sonra."},
+  {id:"k-a1", c:"E", name:"GKI Altklausur WS 22/23 (10.03.2023)", tag:"BENZER", plan:"2027-02-12", max:92, groups:null, note:"Eski format (92 P). Ders: ILIAS › Altklausuren."},
+  {id:"k-a2", c:"E", name:"GKI Altklausur SS 23 (18.09.2023)", tag:"BENZER", plan:"2027-02-19", max:92, groups:null, note:"Eski format (92 P)."},
+  {id:"k-a3", c:"E", name:"GKI Altklausur WS 23/24 (07.03.2024)", tag:"BENZER", plan:"2027-02-26", max:92, groups:null, note:"Musterlösung de ILIAS'ta var."},
+  {id:"k-a4", c:"E", name:"GKI Altklausur SS 24 (17.09.2024)", tag:"YENI", plan:"2027-03-01", max:75, groups:null, note:"Yeni format: 75 P, 37,5 ile geçilir, 100 dk."},
+  {id:"k-a5", c:"E", name:"GKI Altklausur WS 24/25 (21.03.2025)", tag:"YENI", plan:"2027-03-03", max:75, groups:null, note:"İngilizce versiyonu da ILIAS'ta."},
+  {id:"k-a6", c:"E", name:"GKI Altklausur SS 25 (16.09.2025)", tag:"YENI", plan:"2027-03-05", max:75, groups:null},
+  {id:"k-a7", c:"E", name:"GKI Altklausur WS 25/26 (27.03.2026)", tag:"YENI", plan:"2027-03-08", max:75, groups:null},
+  {id:"k-a8", c:"E", name:"GKI Altklausur SS 26 (14.09.2026)", tag:"YENI", plan:"2027-03-10", max:75, groups:null, note:"En yeni; sınavdan hemen önce son prova."},
   {id:"g-y1", c:"G", name:"AK 15.08.2025", tag:"YENI", plan:"2027-03-16", max:120, groups:null},
   {id:"g-y2", c:"G", name:"AK 27.03.2026", tag:"YENI", plan:"2027-03-18", max:120, groups:null}
 ];
 
-var RAW = {"gdu":[{"ub":1,"a":1,"block":"A1","title":"LDS und AKF am LTI-Ausgang (Gaußfilter)","min":25,"rel":"hoch"},{"ub":1,"a":2,"block":"A1","title":"Stationarität von X(t) = A + Bt","min":15,"rel":"hoch"},{"ub":1,"a":3,"block":"A1","title":"Gemeinsame Stationarität, KKF und Kreuz-LDS","min":50,"rel":"hoch"},{"ub":1,"a":4,"block":"A1","title":"Schar- vs. Zeitmittelwert, Ergodizität","min":40,"rel":"hoch"},{"ub":1,"a":5,"block":"A1","title":"Weißes Rauschen durch RC-Tiefpass","min":25,"rel":"hoch"},{"ub":1,"a":6,"block":"A1","title":"Zeitdiskreter Bitprozess: AKF, LDS, Leistung","min":35,"rel":"hoch"},{"ub":1,"a":7,"block":"A1","title":"Zufälliges Pulssignal: Momente und AKF","min":35,"rel":"hoch"},{"ub":1,"a":8,"block":"A1","title":"Produktprozess Y[n]: Verteilung und AKF","min":30,"rel":"hoch"},{"ub":1,"a":9,"block":"A1","title":"Komplexes weißes Rauschen durch LTI-System","min":35,"rel":"hoch"},{"ub":1,"a":10,"block":"A1","title":"Gleitende Summe weißen Rauschens: AKF, LDS","min":25,"rel":"hoch"},{"ub":1,"a":11,"block":"A1","title":"Random Walk: Verteilung und AKF","min":35,"rel":"hoch"},{"ub":1,"a":12,"block":"A1","title":"2D-Gauß: unkorreliert heißt unabhängig","min":15,"rel":"hoch"},{"ub":1,"a":13,"block":"A1","title":"Stationarität von A·cos + B·sin (Beweis)","min":25,"rel":"hoch"},{"ub":1,"a":14,"block":"A1","title":"KKF zweier gefilterter Prozesse","min":20,"rel":"hoch"},{"ub":2,"a":1,"block":"A1","title":"IQ-Modulator und komplexe Einhüllende","min":35,"rel":"normal"},{"ub":2,"a":2,"block":"A1","title":"ZF-Empfänger: Mischer, IQ-Demod., Abtastung","min":35,"rel":"normal"},{"ub":2,"a":3,"block":"A1","title":"Spektrum reeller Signale, Tiefpassfilterung","min":45,"rel":"normal"},{"ub":2,"a":4,"block":"A1","title":"Bandpass-Impulsantwort aus Tiefpassmodell","min":20,"rel":"normal"},{"ub":2,"a":5,"block":"A1","title":"Bandpasssignal: Träger, komplexe Einhüllende","min":30,"rel":"normal"},{"ub":2,"a":6,"block":"A1","title":"Kurzfragen: Basisband, Rauschen, Mischer","min":35,"rel":"hoch"},{"ub":2,"a":7,"block":"A1","title":"Reelles Bandpasssystem: Symmetrie von H_BP(f)","min":25,"rel":"normal"},{"ub":2,"a":8,"block":"A1","title":"Spektrum eines Rechteck-Bandpasssignals","min":20,"rel":"normal"},{"ub":2,"a":9,"block":"A1","title":"Mischung und Tiefpassfilterung im Spektrum","min":25,"rel":"normal"},{"ub":2,"a":10,"block":"A1","title":"Ideal tiefpassgefiltertes weißes Gaußrauschen","min":30,"rel":"hoch"},{"ub":2,"a":11,"block":"A1","title":"Gaußrauschen: Amplitudenverteilung, Filterung","min":35,"rel":"hoch"},{"ub":2,"a":12,"block":"A1","title":"Bandpassfilter: Fourier und äquiv. Tiefpass","min":45,"rel":"normal"},{"ub":2,"a":13,"block":"A1","title":"Hilbertfilter, analytisches Signal, Basisband","min":35,"rel":"normal"},{"ub":3,"a":1,"block":"A2","title":"dB-Rechnung: dBm, dBV, Pegel, Verstärkung","min":25,"rel":"hoch"},{"ub":3,"a":2,"block":"A2","title":"Leitungsdämpfung: Skineffekt und tan δ","min":35,"rel":"opsiyonel"},{"ub":3,"a":3,"block":"A2","title":"Leitungsparameter γ, Z_L, Reflexion, VSWR","min":45,"rel":"hoch"},{"ub":3,"a":4,"block":"A2","title":"Stehwelle |U(z)| zeichnen (komplexe Last)","min":30,"rel":"hoch"},{"ub":3,"a":5,"block":"A2","title":"Stehwelle |U(z)| bei RLC-Last","min":35,"rel":"hoch"},{"ub":4,"a":1,"block":"A2","title":"Mikrostreifenleitung: Felder, ε_eff, λ/4","min":30,"rel":"opsiyonel"},{"ub":4,"a":2,"block":"A2","title":"Reflexionsfaktor aus gemessenem |U(z)|","min":30,"rel":"normal"},{"ub":4,"a":3,"block":"A2","title":"Leerlauf/Kurzschluss-Leitung: Länge und L","min":40,"rel":"normal"},{"ub":4,"a":4,"block":"A2","title":"Leitungsnetz: |U(z)|, Anpassung, λ/4-Trafo","min":50,"rel":"hoch"},{"ub":4,"a":5,"block":"A2","title":"Verzweigtes Leitungsnetz mit Dämpfung","min":50,"rel":"normal"},{"ub":5,"a":1,"block":"A3","title":"Leistungsanpassung mit L-Schaltungen","min":60,"rel":"opsiyonel"},{"ub":5,"a":2,"block":"A3","title":"S-Matrix-Eigenschaften eines Viertors","min":30,"rel":"normal"},{"ub":5,"a":3,"block":"A3","title":"Z- in S-Parameter: Dämpfungsglied, RC-TP","min":45,"rel":"normal"},{"ub":5,"a":4,"block":"A3","title":"Z-/S-Parameter, Verstärker in dBm","min":30,"rel":"normal"},{"ub":5,"a":5,"block":"A3","title":"L-Anpassnetzwerk dimensionieren","min":35,"rel":"opsiyonel"},{"ub":6,"a":1,"block":"A3","title":"S-Parameter aus Y-Matrix, Ausgangsleistung","min":35,"rel":"normal"},{"ub":6,"a":2,"block":"A3","title":"Zweitor mit Last: r_in, a1, b2, Leistungen","min":40,"rel":"hoch"},{"ub":6,"a":3,"block":"A4","title":"Funkstrecke: EIRP, Empfangsleistung, r_max","min":30,"rel":"hoch"},{"ub":6,"a":4,"block":"A3","title":"Dreitor-S-Matrix aus Eigenschaften","min":35,"rel":"normal"},{"ub":6,"a":5,"block":"A3","title":"Zweitor in Schaltung: P_v, a1, r_in, ABCD","min":45,"rel":"hoch"},{"ub":7,"a":1,"block":"A4","title":"Rauschzahl-Kaskade, Reihenfolge der Stufen","min":35,"rel":"hoch"},{"ub":7,"a":2,"block":"A4","title":"Rauschtemperatur, minimales Eingangssignal","min":30,"rel":"hoch"},{"ub":7,"a":3,"block":"A4","title":"Empfänger: Antennen-T, T_sys, SNR","min":40,"rel":"hoch"},{"ub":7,"a":4,"block":"A4","title":"Mischer: LO-Bereich und Spiegelfrequenz","min":25,"rel":"opsiyonel"},{"ub":7,"a":5,"block":"A4","title":"Funkstrecke durch Wand: Friis, SNR, Fehlanp.","min":40,"rel":"hoch"},{"ub":8,"a":1,"block":"A5","title":"Sinc-Sendefilter: Matched Filter, Nyquist","min":40,"rel":"hoch"},{"ub":8,"a":2,"block":"A5","title":"Matched Filter: Skalierung, Abtastversatz","min":40,"rel":"hoch"},{"ub":8,"a":3,"block":"A5","title":"Raised-Cosine-Spektrum, Roll-off, Symbolrate","min":50,"rel":"hoch"},{"ub":8,"a":4,"block":"A5","title":"Kausales Matched Filter, h_ges skizzieren","min":30,"rel":"hoch"},{"ub":8,"a":5,"block":"A5","title":"Rechteckpuls mit MF: h_ges, Rauschen","min":30,"rel":"normal"},{"ub":8,"a":6,"block":"A5","title":"Pulsformung: Halteglied vs. RRC","min":30,"rel":"hoch"},{"ub":9,"a":1,"block":"A6","title":"ML/MAP-Entscheidung bei Laplace-Rauschen","min":35,"rel":"hoch"},{"ub":9,"a":2,"block":"A6","title":"ML/MAP bei dreieckförmigem Rauschen, P_e","min":45,"rel":"hoch"},{"ub":9,"a":3,"block":"A6","title":"16-QAM: Symbolpunkte, E_s, Datenrate","min":35,"rel":"normal"},{"ub":9,"a":4,"block":"A6","title":"MAP-Schwelle bei ungleichen Varianzen, SER","min":45,"rel":"hoch"},{"ub":9,"a":5,"block":"A6","title":"Konstellation: E_s und Gray-Codierung","min":30,"rel":"normal"},{"ub":9,"a":6,"block":"A6","title":"PSK vs. QAM, Bitrate und Bandbreite","min":30,"rel":"normal"},{"ub":9,"a":7,"block":"A6","title":"ML vs. MAP mit A-priori-Wahrscheinlichkeit","min":20,"rel":"hoch"},{"ub":9,"a":8,"block":"A6","title":"MAP-Test mit zwei Beobachtungen","min":35,"rel":"hoch"},{"ub":9,"a":9,"block":"A6","title":"OOK bei Exponential-/Gaußrauschen vs. BPSK","min":65,"rel":"hoch"},{"ub":9,"a":10,"block":"A6","title":"OOK vs. 8-PSK: Bit/Symbol, Symbolabstand","min":30,"rel":"normal"},{"ub":9,"a":11,"block":"A6","title":"QPSK-Bandpass: Leistung, IQ-Phasenfehler","min":50,"rel":"normal"},{"ub":9,"a":12,"block":"A6","title":"Konstellationen erkennen, Pulsformung, MF","min":25,"rel":"normal"},{"ub":9,"a":13,"block":"A6","title":"QPSK/16-QAM/8-PSK, Einhüllende, OQPSK","min":20,"rel":"normal"}],"emf":[{"ub":1,"a":1,"title":"Divergenz und Gaußscher Satz am Würfel","topic":"Vektoranalysis","min":30},{"ub":1,"a":2,"title":"E-Feld einer kugelsymm. Ladungsverteilung","topic":"Elektrostatik","min":35},{"ub":1,"a":3,"title":"Grenzfläche zweier Dielektrika: E und D","topic":"Elektrostatik","min":20},{"ub":2,"a":1,"title":"Potential und Ladungsdichte aus E-Feld","topic":"Elektrostatik","min":30},{"ub":2,"a":2,"title":"Zylinder: Raum-/Flächenladungen, Potential","topic":"Elektrostatik","min":45},{"ub":3,"a":1,"title":"Potential einer geladenen Kreisscheibe","topic":"Elektrostatik","min":35},{"ub":3,"a":2,"title":"Potential im Zentrum einer Hohlhalbkugel","topic":"Elektrostatik","min":30},{"ub":3,"a":3,"title":"Zylinderkondensator mit Dielektrikum, Kraft","topic":"Elektrostatik","min":60},{"ub":4,"a":1,"title":"Laplace: Potential zwischen Keilplatten","topic":"Elektrostatik","min":50},{"ub":4,"a":2,"title":"Linienladung über Leiterebene (Spiegelung)","topic":"Elektrostatik","min":55},{"ub":4,"a":3,"title":"Separationsansatz für die Laplace-Gleichung","topic":"Elektrostatik","min":40},{"ub":5,"a":1,"title":"Kugelelektroden mit ortsabh. Leitfähigkeit","topic":"Strömungsfeld","min":45},{"ub":5,"a":2,"title":"Koaxiale Rohrleiter: H-Feld, Vektorpotential","topic":"Magnetostatik","min":50},{"ub":6,"a":1,"title":"Magnetkreis mit Permanentmagnet: Arbeitspkt.","topic":"Magnetostatik","min":40},{"ub":6,"a":2,"title":"Helmholtzspule: B-Feld auf der Achse","topic":"Magnetostatik","min":45},{"ub":7,"a":1,"title":"Induktion in Schleife neben Doppelleitung","topic":"Quasistationär","min":45},{"ub":7,"a":2,"title":"Zwei Spulen ineinander: Gegeninduktivität","topic":"Quasistationär","min":40}],"emw":[{"sheet":1,"a":1,"title":"Wellengleichungen aus Maxwell herleiten","topic":"Maxwell / ebene Welle","min":45,"zusatz":false},{"sheet":1,"a":2,"title":"Ebene Welle: Lösung f(z±ct), Transversalität","topic":"Maxwell / ebene Welle","min":25,"zusatz":false},{"sheet":1,"a":3,"title":"Fourierreihe: Koeffizienten, Amplitude-Phase","topic":"Dispersion / Wellenpuls","min":40,"zusatz":true},{"sheet":2,"a":4,"title":"Ebene Welle: H-Feld und Poynting-Vektor","topic":"Maxwell / ebene Welle","min":50,"zusatz":false},{"sheet":2,"a":5,"title":"Polarisationszustand und Jones-Vektor","topic":"Polarisation","min":40,"zusatz":false},{"sheet":3,"a":6,"title":"Verlustbehaftetes dispersives Medium","topic":"Dispersion / Wellenpuls","min":30,"zusatz":false},{"sheet":3,"a":7,"title":"Gaußscher Wellenpuls im dispersiven Medium","topic":"Dispersion / Wellenpuls","min":60,"zusatz":false},{"sheet":4,"a":8,"title":"Hertzscher Dipol: Nah- und Fernfeld","topic":"Antennen","min":60,"zusatz":false},{"sheet":4,"a":9,"title":"Lineare Antenne: Richtcharakteristik","topic":"Antennen","min":55,"zusatz":false},{"sheet":5,"a":10,"title":"Fresnel-Formeln, Totalreflexion, Brewster","topic":"Reflexion / Brechung","min":75,"zusatz":false},{"sheet":6,"a":11,"title":"Fraunhofer-Beugung an quadratischer Apertur","topic":"Beugung","min":50,"zusatz":false},{"sheet":7,"a":12,"title":"Reflexion am idealen Leiter: stehende Welle","topic":"Reflexion / Brechung","min":40,"zusatz":false},{"sheet":7,"a":13,"title":"Parallelplattenleiter: TM-Moden, f_c","topic":"Wellenleiter","min":60,"zusatz":false},{"sheet":8,"a":14,"title":"Dielektrischer Schichtwellenleiter: TM-Moden","topic":"Wellenleiter","min":75,"zusatz":false}]};
+var RAW = {"gdu":[{"ub":1,"a":1,"block":"A1","title":"LDS und AKF am LTI-Ausgang (Gaußfilter)","min":25,"rel":"hoch"},{"ub":1,"a":2,"block":"A1","title":"Stationarität von X(t) = A + Bt","min":15,"rel":"hoch"},{"ub":1,"a":3,"block":"A1","title":"Gemeinsame Stationarität, KKF und Kreuz-LDS","min":50,"rel":"hoch"},{"ub":1,"a":4,"block":"A1","title":"Schar- vs. Zeitmittelwert, Ergodizität","min":40,"rel":"hoch"},{"ub":1,"a":5,"block":"A1","title":"Weißes Rauschen durch RC-Tiefpass","min":25,"rel":"hoch"},{"ub":1,"a":6,"block":"A1","title":"Zeitdiskreter Bitprozess: AKF, LDS, Leistung","min":35,"rel":"hoch"},{"ub":1,"a":7,"block":"A1","title":"Zufälliges Pulssignal: Momente und AKF","min":35,"rel":"hoch"},{"ub":1,"a":8,"block":"A1","title":"Produktprozess Y[n]: Verteilung und AKF","min":30,"rel":"hoch"},{"ub":1,"a":9,"block":"A1","title":"Komplexes weißes Rauschen durch LTI-System","min":35,"rel":"hoch"},{"ub":1,"a":10,"block":"A1","title":"Gleitende Summe weißen Rauschens: AKF, LDS","min":25,"rel":"hoch"},{"ub":1,"a":11,"block":"A1","title":"Random Walk: Verteilung und AKF","min":35,"rel":"hoch"},{"ub":1,"a":12,"block":"A1","title":"2D-Gauß: unkorreliert heißt unabhängig","min":15,"rel":"hoch"},{"ub":1,"a":13,"block":"A1","title":"Stationarität von A·cos + B·sin (Beweis)","min":25,"rel":"hoch"},{"ub":1,"a":14,"block":"A1","title":"KKF zweier gefilterter Prozesse","min":20,"rel":"hoch"},{"ub":2,"a":1,"block":"A1","title":"IQ-Modulator und komplexe Einhüllende","min":35,"rel":"normal"},{"ub":2,"a":2,"block":"A1","title":"ZF-Empfänger: Mischer, IQ-Demod., Abtastung","min":35,"rel":"normal"},{"ub":2,"a":3,"block":"A1","title":"Spektrum reeller Signale, Tiefpassfilterung","min":45,"rel":"normal"},{"ub":2,"a":4,"block":"A1","title":"Bandpass-Impulsantwort aus Tiefpassmodell","min":20,"rel":"normal"},{"ub":2,"a":5,"block":"A1","title":"Bandpasssignal: Träger, komplexe Einhüllende","min":30,"rel":"normal"},{"ub":2,"a":6,"block":"A1","title":"Kurzfragen: Basisband, Rauschen, Mischer","min":35,"rel":"hoch"},{"ub":2,"a":7,"block":"A1","title":"Reelles Bandpasssystem: Symmetrie von H_BP(f)","min":25,"rel":"normal"},{"ub":2,"a":8,"block":"A1","title":"Spektrum eines Rechteck-Bandpasssignals","min":20,"rel":"normal"},{"ub":2,"a":9,"block":"A1","title":"Mischung und Tiefpassfilterung im Spektrum","min":25,"rel":"normal"},{"ub":2,"a":10,"block":"A1","title":"Ideal tiefpassgefiltertes weißes Gaußrauschen","min":30,"rel":"hoch"},{"ub":2,"a":11,"block":"A1","title":"Gaußrauschen: Amplitudenverteilung, Filterung","min":35,"rel":"hoch"},{"ub":2,"a":12,"block":"A1","title":"Bandpassfilter: Fourier und äquiv. Tiefpass","min":45,"rel":"normal"},{"ub":2,"a":13,"block":"A1","title":"Hilbertfilter, analytisches Signal, Basisband","min":35,"rel":"normal"},{"ub":3,"a":1,"block":"A2","title":"dB-Rechnung: dBm, dBV, Pegel, Verstärkung","min":25,"rel":"hoch"},{"ub":3,"a":2,"block":"A2","title":"Leitungsdämpfung: Skineffekt und tan δ","min":35,"rel":"opsiyonel"},{"ub":3,"a":3,"block":"A2","title":"Leitungsparameter γ, Z_L, Reflexion, VSWR","min":45,"rel":"hoch"},{"ub":3,"a":4,"block":"A2","title":"Stehwelle |U(z)| zeichnen (komplexe Last)","min":30,"rel":"hoch"},{"ub":3,"a":5,"block":"A2","title":"Stehwelle |U(z)| bei RLC-Last","min":35,"rel":"hoch"},{"ub":4,"a":1,"block":"A2","title":"Mikrostreifenleitung: Felder, ε_eff, λ/4","min":30,"rel":"opsiyonel"},{"ub":4,"a":2,"block":"A2","title":"Reflexionsfaktor aus gemessenem |U(z)|","min":30,"rel":"normal"},{"ub":4,"a":3,"block":"A2","title":"Leerlauf/Kurzschluss-Leitung: Länge und L","min":40,"rel":"normal"},{"ub":4,"a":4,"block":"A2","title":"Leitungsnetz: |U(z)|, Anpassung, λ/4-Trafo","min":50,"rel":"hoch"},{"ub":4,"a":5,"block":"A2","title":"Verzweigtes Leitungsnetz mit Dämpfung","min":50,"rel":"normal"},{"ub":5,"a":1,"block":"A3","title":"Leistungsanpassung mit L-Schaltungen","min":60,"rel":"opsiyonel"},{"ub":5,"a":2,"block":"A3","title":"S-Matrix-Eigenschaften eines Viertors","min":30,"rel":"normal"},{"ub":5,"a":3,"block":"A3","title":"Z- in S-Parameter: Dämpfungsglied, RC-TP","min":45,"rel":"normal"},{"ub":5,"a":4,"block":"A3","title":"Z-/S-Parameter, Verstärker in dBm","min":30,"rel":"normal"},{"ub":5,"a":5,"block":"A3","title":"L-Anpassnetzwerk dimensionieren","min":35,"rel":"opsiyonel"},{"ub":6,"a":1,"block":"A3","title":"S-Parameter aus Y-Matrix, Ausgangsleistung","min":35,"rel":"normal"},{"ub":6,"a":2,"block":"A3","title":"Zweitor mit Last: r_in, a1, b2, Leistungen","min":40,"rel":"hoch"},{"ub":6,"a":3,"block":"A4","title":"Funkstrecke: EIRP, Empfangsleistung, r_max","min":30,"rel":"hoch"},{"ub":6,"a":4,"block":"A3","title":"Dreitor-S-Matrix aus Eigenschaften","min":35,"rel":"normal"},{"ub":6,"a":5,"block":"A3","title":"Zweitor in Schaltung: P_v, a1, r_in, ABCD","min":45,"rel":"hoch"},{"ub":7,"a":1,"block":"A4","title":"Rauschzahl-Kaskade, Reihenfolge der Stufen","min":35,"rel":"hoch"},{"ub":7,"a":2,"block":"A4","title":"Rauschtemperatur, minimales Eingangssignal","min":30,"rel":"hoch"},{"ub":7,"a":3,"block":"A4","title":"Empfänger: Antennen-T, T_sys, SNR","min":40,"rel":"hoch"},{"ub":7,"a":4,"block":"A4","title":"Mischer: LO-Bereich und Spiegelfrequenz","min":25,"rel":"opsiyonel"},{"ub":7,"a":5,"block":"A4","title":"Funkstrecke durch Wand: Friis, SNR, Fehlanp.","min":40,"rel":"hoch"},{"ub":8,"a":1,"block":"A5","title":"Sinc-Sendefilter: Matched Filter, Nyquist","min":40,"rel":"hoch"},{"ub":8,"a":2,"block":"A5","title":"Matched Filter: Skalierung, Abtastversatz","min":40,"rel":"hoch"},{"ub":8,"a":3,"block":"A5","title":"Raised-Cosine-Spektrum, Roll-off, Symbolrate","min":50,"rel":"hoch"},{"ub":8,"a":4,"block":"A5","title":"Kausales Matched Filter, h_ges skizzieren","min":30,"rel":"hoch"},{"ub":8,"a":5,"block":"A5","title":"Rechteckpuls mit MF: h_ges, Rauschen","min":30,"rel":"normal"},{"ub":8,"a":6,"block":"A5","title":"Pulsformung: Halteglied vs. RRC","min":30,"rel":"hoch"},{"ub":9,"a":1,"block":"A6","title":"ML/MAP-Entscheidung bei Laplace-Rauschen","min":35,"rel":"hoch"},{"ub":9,"a":2,"block":"A6","title":"ML/MAP bei dreieckförmigem Rauschen, P_e","min":45,"rel":"hoch"},{"ub":9,"a":3,"block":"A6","title":"16-QAM: Symbolpunkte, E_s, Datenrate","min":35,"rel":"normal"},{"ub":9,"a":4,"block":"A6","title":"MAP-Schwelle bei ungleichen Varianzen, SER","min":45,"rel":"hoch"},{"ub":9,"a":5,"block":"A6","title":"Konstellation: E_s und Gray-Codierung","min":30,"rel":"normal"},{"ub":9,"a":6,"block":"A6","title":"PSK vs. QAM, Bitrate und Bandbreite","min":30,"rel":"normal"},{"ub":9,"a":7,"block":"A6","title":"ML vs. MAP mit A-priori-Wahrscheinlichkeit","min":20,"rel":"hoch"},{"ub":9,"a":8,"block":"A6","title":"MAP-Test mit zwei Beobachtungen","min":35,"rel":"hoch"},{"ub":9,"a":9,"block":"A6","title":"OOK bei Exponential-/Gaußrauschen vs. BPSK","min":65,"rel":"hoch"},{"ub":9,"a":10,"block":"A6","title":"OOK vs. 8-PSK: Bit/Symbol, Symbolabstand","min":30,"rel":"normal"},{"ub":9,"a":11,"block":"A6","title":"QPSK-Bandpass: Leistung, IQ-Phasenfehler","min":50,"rel":"normal"},{"ub":9,"a":12,"block":"A6","title":"Konstellationen erkennen, Pulsformung, MF","min":25,"rel":"normal"},{"ub":9,"a":13,"block":"A6","title":"QPSK/16-QAM/8-PSK, Einhüllende, OQPSK","min":20,"rel":"normal"}]};
 
+/* GKI: Vorlesung [konu, hoca] ve Übung [no, konu, teslim, [[etiket, başlık, ağırlık, not]]]. Ü4–7 yayınlandıkça sitede kalemle ya da Aufgabe ekle ile düzenlenir. */
+var GKIV = [
+  ["Einführung · Geschichte, Erfolge, Komplexität", "26.10. Schäfer/Neumann"],
+  ["Lineare Algebra, Statistik, Maximum Likelihood", "02.11. Neumann"],
+  ["Bewertung und Gradientenabstieg", "09.11. Schäfer"],
+  ["Forward Pass und gelernte Merkmale", "16.11. Schäfer"],
+  ["Gradienten, Optimierer und Training", "23.11. Schäfer"],
+  ["Generalisierung auf neuen Daten", "30.11. Schäfer"],
+  ["Darstellungen und Gruppen lernen (PCA, Autoencoder, Clustering)", "07.12. Neumann"]
+];
+var GKIU = [
+  [1, "Python/NumPy-Tutorial (bewertet değil)", "29.10.", [["Notebook", "ex_01_introduction (bwJupyter'a yine de ver)", .5, "test turu, puana girmez"]]],
+  [2, "Regression und Klassifikation", "19.11.", [
+    ["Theorie 1", "Lineare Regression (Normalgleichung)", 1, "teslim edilmez, Saalübung'da konuşulur"],
+    ["Theorie 2", "Wahrscheinlichkeit und Maximum Likelihood", 1, "teslim edilmez"],
+    ["Theorie 3", "Klassifikation", 1, "teslim edilmez"],
+    ["Notebook", "Normalgleichung, Polynom, Ridge, logistische Regression, Softmax", 2, "20 P · bwJupyter"]]],
+  [3, "Neuronale Netze und Backpropagation", "03.12.", [
+    ["Theorie 1", "Backpropagation für die Klassifikation", 1.25, "teslim edilmez"],
+    ["Theorie 2", "Backpropagation, Beispiel mit einer verdeckten Schicht", 1, "teslim edilmez"],
+    ["Notebook", "MLP, Backward Pass, Gradient-Check, Adam, Early Stopping", 2, "20 P · bwJupyter"]]],
+  [4, "14.12. yayınlanıyor", "07.01.", [
+    ["Theorie", "Teori Aufgabe'ları (açılınca başlıkları düzenle)", 1, "yayın 14.12."],
+    ["Notebook", "Programmieraufgabe (açılınca başlığı düzenle)", 2, "bwJupyter"]]],
+  [5, "11.01. yayınlanıyor", "21.01.", [
+    ["Theorie", "Teori Aufgabe'ları (açılınca başlıkları düzenle)", 1, "yayın 11.01."],
+    ["Notebook", "Programmieraufgabe (açılınca başlığı düzenle)", 2, "bwJupyter"]]],
+  [6, "25.01. yayınlanıyor", "04.02.", [
+    ["Theorie", "Teori Aufgabe'ları (açılınca başlıkları düzenle)", 1, "yayın 25.01."],
+    ["Notebook", "Programmieraufgabe (açılınca başlığı düzenle)", 2, "bwJupyter"]]],
+  [7, "08.02. yayınlanıyor", "18.02.", [
+    ["Theorie", "Teori Aufgabe'ları (açılınca başlıkları düzenle)", 1, "yayın 08.02."],
+    ["Notebook", "Programmieraufgabe (açılınca başlığı düzenle)", 2, "bwJupyter"]]]
+];
 var VW = .25, FW = .5;
 var GW = {hoch:1.5, normal:1, opsiyonel:.3};
 
@@ -1158,18 +1197,24 @@ function buildItems(){
     I.G.filter(function(it){ return it.g === "G"+bk && !it.opt; }).forEach(function(it){ Q.G.push(it.id); });
   });
   I.G.filter(function(it){ return it.opt; }).forEach(function(it){ Q.G.push(it.id); });
-  /* EMFW */
-  var emfT = {}, emwT = {};
-  RAW.emf.forEach(function(x){ (emfT[x.ub] = emfT[x.ub] || []).push(x.topic); });
-  RAW.emw.forEach(function(x){ (emwT[x.sheet] = emwT[x.sheet] || []).push(x.topic); });
-  function uniq(a){ return a.filter(function(v, i){ return a.indexOf(v) === i; }).join(", "); }
-  Object.keys(emfT).map(Number).sort(function(a, b){ return a - b; }).forEach(function(u){ G.E.push({key:"EF"+u, name:"EMF Ü"+u, sub:uniq(emfT[u]), opt:false}); });
-  Object.keys(emwT).map(Number).sort(function(a, b){ return a - b; }).forEach(function(u){ G.E.push({key:"EW"+u, name:"EMW Ü"+u, sub:uniq(emwT[u]), opt:false}); });
-  function ew(m){ return Math.max(.5, Math.min(2, Math.round((m || 40) / 40 * 4) / 4)); }
-  RAW.emf.forEach(function(x){ I.E.push({id:"E"+x.ub+"-"+x.a, c:"E", g:"EF"+x.ub, k:"a", lab:"A"+x.a, t:x.title, w:ew(x.min), min:x.min, ub:x.ub, opt:false, note:x.topic+(x.min ? " · ~"+x.min+" dk" : "")}); });
-  RAW.emw.forEach(function(x){ I.E.push({id:"W"+x.sheet+"-"+x.a, c:"E", g:"EW"+x.sheet, k:"a", lab:"A"+x.a, t:x.title, w:x.zusatz ? .3 : ew(x.min), min:x.min, ub:x.sheet, opt:!!x.zusatz, note:x.topic+(x.min ? " · ~"+x.min+" dk" : "")+(x.zusatz ? " · Zusatzaufgabe" : "")}); });
-  I.E.filter(function(it){ return !it.opt; }).forEach(function(it){ Q.E.push(it.id); });
-  I.E.filter(function(it){ return it.opt; }).forEach(function(it){ Q.E.push(it.id); });
+  /* GKI (Grundlagen der KI, WS26/27): her Übung = Teori Aufgabe'ları + Jupyter notebook (bwJupyter'a teslim) */
+  G.E.push({key:"KV", name:"Vorlesung", sub:"Pazartesi dersleri · slaytlar", opt:false});
+  GKIV.forEach(function(v, i){
+    I.E.push({id:"Kv"+(i+1), c:"E", g:"KV", k:"f", lab:"Sayfa", t:"Vorlesung "+(i+1)+" · "+v[0], w:FW, note:v[1]+" · slaytlar", ub:0});
+  });
+  GKIU.forEach(function(u){
+    G.E.push({key:"K"+u[0], name:"Ü"+u[0], sub:u[1]+(u[2] ? " · teslim "+u[2] : ""), opt:false});
+    u[3].forEach(function(x, j){
+      I.E.push({id:"K"+u[0]+"-"+(j+1), c:"E", g:"K"+u[0], k:"a", lab:x[0], t:x[1], w:x[2], ub:u[0], opt:false, note:x[3] || ""});
+    });
+  });
+  var kq = [];
+  for (var n = 1; n <= GKIU.length; n++){
+    var v = I.E.filter(function(it){ return it.id === "Kv"+n; })[0]; if (v) kq.push(v.id);
+    I.E.filter(function(it){ return it.ub === n && it.k === "a"; }).forEach(function(it){ kq.push(it.id); });
+  }
+  I.E.filter(function(it){ return it.k === "f" && kq.indexOf(it.id) < 0; }).forEach(function(it){ kq.push(it.id); });
+  kq.forEach(function(id){ Q.E.push(id); });
   return {I:I, G:G, Q:Q};
 }
 var BASE = buildItems();
@@ -1202,7 +1247,7 @@ function normalize(o){
   if (obj(o.edits)) Object.keys(o.edits).forEach(function(k){ var e = o.edits[k]; if (obj(e)){ var w = Number(e.w); b.edits[k] = {t:typeof e.t === "string" ? e.t.slice(0, 200) : "", w:isFinite(w) ? Math.max(0, Math.min(5, w)) : 1, off:!!e.off}; } });
   if (obj(o.mocks)) b.mocks = Object.assign({}, o.mocks);
   if (obj(o.errs)) Object.keys(o.errs).forEach(function(k){ var v = Number(o.errs[k]); if (isFinite(v) && v >= 0) b.errs[k] = Math.round(v); });
-  if (typeof o.emfwOff === "string" && DK.test(o.emfwOff)) b.emfwOff = o.emfwOff;
+  /* emfwOff: EMFW kalktı, eski kayıttaki değer yok sayılır */
   if (obj(o.bonus)){
     if (obj(o.bonus.chk)) Object.keys(o.bonus.chk).forEach(function(k){ if (/^[A-Za-z0-9_.:-]{1,60}$/.test(k) && o.bonus.chk[k]) b.bonus.chk[k] = true; });
     if (typeof o.bonus.notes === "string") b.bonus.notes = o.bonus.notes.slice(0, 4000);
@@ -1678,14 +1723,14 @@ function renderInfo(){
   var bwi = bonusWeek(t); if (bwi) line += " Bonus haftası: teslim "+dmy(D(bwi.plan)).replace(/\.$/, "")+" (Bonus sekmesi).";
   $("info").innerHTML = win({id:"info", icon:"clock", title:"Zweitversuch — Sayaç",
     body:artSafe("logo")+'<div class="exams">'+["F","E","G"].map(function(c){
-        if (c === "E" && state.emfwOff) return '<fieldset class="gb exam off"><legend>EMFW</legend><span class="big">—<small>çekildin</small></span><span class="when">'+dmy(D(state.emfwOff))+' itibarıyla plandan çıktı</span></fieldset>';
+        if (c === "E" && state.emfwOff) return '<fieldset class="gb exam off"><legend>GKI</legend><span class="big">—<small>çekildin</small></span><span class="when">'+dmy(D(state.emfwOff))+' itibarıyla plandan çıktı</span></fieldset>';
         return '<fieldset class="gb exam"><legend>'+COURSE[c]+(CFG[c].code ? " · "+CFG[c].code : "")+'</legend><span class="big">'+days(c)+'</span><span class="when">'+CFG[c].examText+'</span></fieldset>';
       }).join("")+'</div>'+
       '<div class="info"><span class="ibadge">i</span><span><b>'+esc(p ? p.name+" · "+p.text : t < start ? "Hazırlık haftası" : "Plan bitti")+'</b>'+esc(line)+'</span></div>',
     sb:'<span id="sync"></span><span id="lastsave"></span><span class="grow">KIT Elektrotechnik · Zweitversuch</span>'});
   syncLine();
   var df = calDays("F"), de = calDays("E"), dg = calDays("G");
-  $("tray-cd").innerHTML = "FUB <b>"+Math.max(0,df)+"</b>"+(state.emfwOff ? "" : " · EMFW <b>"+Math.max(0,de)+"</b>")+" · GDÜ <b>"+Math.max(0,dg)+"</b> gün";
+  $("tray-cd").innerHTML = "FUB <b>"+Math.max(0,df)+"</b>"+(state.emfwOff ? "" : " · GKI <b>"+Math.max(0,de)+"</b>")+" · GDÜ <b>"+Math.max(0,dg)+"</b> gün";
   $("clock").textContent = hm(now);
 }
 
@@ -1717,7 +1762,7 @@ function renderNow(){
   var mock = nextMock();
   $("tab-simdi").innerHTML =
     swWin() +   /* kronometre en üstte: açınca direkt başlat */
-    (dec ? win({id:"n-dec", icon:"bulb", title:"EMFW kararı · 15.01'e kadar", body:dec}) : "") +
+    (dec ? win({id:"n-dec", icon:"bulb", title:"GKI kararı · 15.01'e kadar", body:dec}) : "") +
     win({id:"n-st", icon:"chart", title:"Durum · ileri / geri", cls:"lv", body:cs.map(function(c){ return statusRow(c, true); }).join(""),
       sb:'<span>Dikey çizgi: bugüne kadar plan</span><span class="grow">Sadece hafta içi sayılır · tatil günleri Genel\'de</span>'}) +
     win({id:"n-sug", icon:"list", title:"Şimdi ne yapsam?", cls:"lv", body:order.length ? order.map(function(c){ return sugBlock(c, 3); }).join("") : '<div class="empty">'+artSafe("done")+'Bütün sınavlar bitti. Geçmiş olsun.</div>',
@@ -1745,7 +1790,7 @@ function readiness(m){
   var a = model().I[m.c].filter(function(it){ return it.k === "a" && !it.off && !it.opt && (!m.groups || m.groups.indexOf(it.g) >= 0); });
   return a.length ? pct(a.filter(function(it){ return stage(it) >= 2; }).length, a.length) : 0;
 }
-/* EMFW'den çekilme: görünür arayüz yok; tek yol EMFW sekmesinin altındaki gizli düğme (.hid) */
+/* karar kartı yok */
 function decisionCard(){ return ""; }
 
 /* ================= KRONOMETRE ================= */
@@ -1857,11 +1902,11 @@ function courseTab(c){
   var opts = groups.filter(function(g){ return g.key !== c+"X"; }).map(function(g){ return '<option value="'+esc(g.key)+'">'+esc(g.name)+'</option>'; }).join("");
   var off = c === "E" && state.emfwOff;
   var extra = "";
-  if (off) extra = win({id:"e-off", icon:"warn", title:"EMFW plandan çıktı",
-    body:'<div class="info"><span class="ibadge">i</span><span><b>'+dlong(D(state.emfwOff))+' itibarıyla EMFW\'den çekildin.</b>Durum, öneriler ve kronometre EMFW\'yi saymıyor. Cuma\'lar FUB ile GDÜ arasında bölündü, 23.02 sonrası günler GDÜ\'nün. İşaretlediklerin duruyor.</span></div>'+
-      '<div class="row"><button class="xbtn" type="button" data-act="emfwon">Geri al, EMFW\'ye devam</button></div>'});
+  if (off) extra = win({id:"e-off", icon:"warn", title:"GKI plandan çıktı",
+    body:'<div class="info"><span class="ibadge">i</span><span><b>'+dlong(D(state.emfwOff))+' itibarıyla GKI\'den çekildin.</b>Durum, öneriler ve kronometre GKI\'yi saymıyor. Cuma\'lar FUB ile GDÜ arasında bölündü, 23.02 sonrası günler GDÜ\'nün. İşaretlediklerin duruyor.</span></div>'+
+      '<div class="row"><button class="xbtn" type="button" data-act="emfwon">Geri al, GKI\'ye devam</button></div>'});
   var id = c.toLowerCase();
-  $("tab-"+({F:"fub", G:"gdu", E:"emfw"})[c]).innerHTML =
+  $("tab-"+({F:"fub", G:"gdu", E:"gki"})[c]).innerHTML =
     (off ? "" : win({id:id+"-st", icon:"chart", title:COURSE[c]+" · Durum", cls:"lv",
       body:artSafe(c)+statusRow(c, true),
       sb:'<span>Aufgabe '+na+'</span><span>Anladım '+cnt[0]+'</span><span>Bakmadan '+cnt[1]+'</span><span>Tekrar '+cnt[2]+'</span><span class="grow">Süreli '+cnt[3]+'</span>'})) +
@@ -1877,8 +1922,7 @@ function courseTab(c){
         '<div class="f"><label for="add-l-'+c+'">Etiket</label><input class="xin" id="add-l-'+c+'" maxlength="12" placeholder="ör. A15"></div>'+
         '<div class="f"><label for="add-g-'+c+'">Grup</label><select class="xin" id="add-g-'+c+'">'+opts+'</select></div>'+
         '<div class="f"><label for="add-w-'+c+'">Ağırlık</label><input class="xin" id="add-w-'+c+'" type="number" min="0" max="5" step="0.25" value="1"></div></div>'+
-        '<div class="row"><button class="xbtn def" type="button" data-act="add" data-c="'+c+'">Ekle</button><span class="res" id="add-msg-'+c+'"></span></div>'}) +
-    (c === "E" && !off ? '<div class="hid"><button type="button" data-act="emfwoff" tabindex="-1" aria-hidden="true"></button></div>' : "");
+        '<div class="row"><button class="xbtn def" type="button" data-act="add" data-c="'+c+'">Ekle</button><span class="res" id="add-msg-'+c+'"></span></div>'});
 }
 /* ================= DENEMELER ================= */
 var ERRS = ["İşaret / eksi","Birim / dB / üs","Cebir / işlem","Yanlış formül","Soruyu yanlış okuma","Süre yetmedi","Kavram eksik"];
@@ -2055,21 +2099,21 @@ var ART = {
       "                   ╵       "
     ])
   },
-  /* EMFW: yayılan dalganın E-alan vektörleri (z yönünde); dar: tek periyot */
+  /* GKI: harfler + gradyan inişi (kasenin içinde yuvarlanan top) */
   "E": {
-    w: artJ([  /* 60×5 */
-      "                                   ╷ │ │ ╷                  ",
-      "█▀▀▀▀  █▄ ▄█  █▀▀▀▀  █   █         │ │ │ │                  ",
-      "█▄▄▄   █ █ █  █▄▄▄   █ ▄ █    E ─┴─┴─┴─┴─┴─┴─┬─┬─┬─┬─┬─┬─> z",
-      "█      █   █  █      █▄▀▄█                     │ │ │ │      ",
-      "▀▀▀▀▀  ▀   ▀  ▀      ▀   ▀                     ╵ │ │ ╵      "
+    w: artJ([  /* 40×5 */
+      "                                        ",
+      "▄▀▀▀▄  █  ▄▀  ▀█▀        ╲         ╱    ",
+      "█      █▄▀     █          ●       ╱     ",
+      "█  ▀█  █ ▀▄    █           ╲     ╱      ",
+      " ▀▀▀   ▀   ▀  ▀▀▀           ╰─╯         "
     ]),
-    n: artJ([  /* 34×5 */
-      "                        ╷         ",
-      "█▀▀ █▄ ▄█ █▀▀ █   █   ╷ │ ╷       ",
-      "█▀  █ ▀ █ █▀  █▄▀▄█  ─┴─┴─┴─┬─┬─┬>",
-      "▀▀▀ ▀   ▀ ▀   ▀   ▀         ╵ │ ╵ ",
-      "                              ╵   "
+    n: artJ([  /* 31×5 */
+      "                               ",
+      "▄▀▀▀▄  █  ▄▀  ▀█▀  ╲       ╱   ",
+      "█      █▄▀     █    ●     ╱    ",
+      "█  ▀█  █ ▀▄    █     ╲   ╱     ",
+      " ▀▀▀   ▀   ▀  ▀▀▀     ╰─╯      "
     ])
   },
   /* Bonus: kupa */
@@ -2262,7 +2306,7 @@ function st2Note(sp){
     }
     h += '<li><span class="st2-cn"><i class="st2-sw '+c+'"></i>'+COURSE[c]+':</span> '+tx+'</li>';
   });
-  if (state.emfwOff) h += '<li><span class="st2-cn"><i class="st2-sw E"></i>EMFW:</span> '+st2D(D(state.emfwOff))+'\'de bıraktın, artık hesaba katılmıyor.</li>';
+  if (state.emfwOff) h += '<li><span class="st2-cn"><i class="st2-sw E"></i>GKI:</span> '+st2D(D(state.emfwOff))+'\'de bıraktın, artık hesaba katılmıyor.</li>';
   h += '</ul><p class="st2-dim st2-def">1 gün = o derse ayrılmış 4 saatlik bir çalışma günü. Yüzde işaretlerden gelir: Anladım %20 · Bakmadan %60 · Tekrar %85 · Süreli %100.</p>';
 
   /* uyarılar ve bağlam */
@@ -2722,7 +2766,7 @@ var TABS = [
   {id:"simdi", label:"Şimdi", icon:"bulb"},
   {id:"fub", label:"FUB", icon:"check"},
   {id:"gdu", label:"GDÜ", icon:"check"},
-  {id:"emfw", label:"EMFW", icon:"wave"},
+  {id:"gki", label:"GKI", icon:"wave"},
   {id:"bonus", label:"Bonus", icon:"warn"},
   {id:"deneme", label:"Denemeler", icon:"clock"},
   {id:"genel", label:"Genel", icon:"chart"}
@@ -2745,7 +2789,7 @@ function renderTab(name){
   if (name === "simdi") renderNow();
   else if (name === "fub") courseTab("F");
   else if (name === "gdu") courseTab("G");
-  else if (name === "emfw") courseTab("E");
+  else if (name === "gki") courseTab("E");
   else if (name === "bonus") renderBonus();
   else if (name === "deneme") renderMocks();
   else renderGeneral();
@@ -2766,7 +2810,7 @@ $("taskbtns").addEventListener("keydown", function(e){
 $("taskbtns").addEventListener("click", function(e){ var b = e.target.closest("[data-tab]"); if (!b) return; showTab(b.dataset.tab); window.scrollTo(0, 0); });
 function setStage(id, s){
   var it = model().byId[id];
-  if (it && !((it.c+":"+it.g) in ui.og) && ["fub","gdu","emfw"].indexOf(activeTab) >= 0){ ui.og[it.c+":"+it.g] = 1; saveUi(); }
+  if (it && !((it.c+":"+it.g) in ui.og) && ["fub","gdu","gki"].indexOf(activeTab) >= 0){ ui.og[it.c+":"+it.g] = 1; saveUi(); }
   if (s > 0) state.st[id] = s; else delete state.st[id];
   state.at[id] = key(today());
   save();
