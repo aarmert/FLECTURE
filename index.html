@@ -368,7 +368,8 @@ input[type="checkbox"]:hover{border-color:var(--fg)}
 .tray .cd{padding-right:12px}
 .tray .wbtn{height:100%;padding:0 12px;background:none;color:var(--muted);border-left:1px solid var(--line)}
 .tray .wbtn:hover{color:var(--fg)}
-.tray a.wl{display:flex!important;align-items:center;text-decoration:none}
+.tmux a.wl{flex:none;display:flex;align-items:center;padding:0 12px;color:var(--muted);text-decoration:none;border-left:1px solid var(--line)}
+.tmux a.wl:hover{color:var(--fg)}
 .tray #clock{padding-left:12px;border-left:1px solid var(--line);color:var(--fg);font-weight:700}
 body.wide .tray .wbtn{color:var(--accent)}
 
@@ -1653,8 +1654,8 @@ function toggleWin(w){
 var TOPBAR_HTML = '<nav class="tmux" aria-label="Bölümler">'+
   '<button class="home" type="button" data-act="home" title="Şimdi" aria-label="Ana sayfa: Şimdi"><span>~</span><span class="hl">/FLECTURE</span></button>'+
   '<div class="tabs" role="tablist" id="taskbtns" aria-label="Sekmeler"></div>'+
+  '<a class="wl" href="worklog/" title="Work log: iş saati kaydı" aria-label="Work log">log</a>'+
   '<div class="tray"><span class="cd" id="tray-cd"></span>'+
-  '<a class="wbtn wl" href="worklog/" title="Work log: iş saati kaydı" aria-label="Work log">log</a>'+
   '<button class="wbtn" type="button" data-act="wmax" title="Geniş / dar görünüm" aria-label="Geniş / dar görünüm">↔</button>'+
   '<span class="num" id="clock"></span></div></nav>';
 function tabButton(t, i){
