@@ -59,6 +59,53 @@ details summary{cursor:pointer;font-weight:600}
 #syncBox .msg{font-size:13px}
 #syncBox .msg.bad{color:var(--bad)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+main>*,.grid2>*{min-width:0}
+input,select,textarea{max-width:100%}
+/* ---------- phone ---------- */
+@media(max-width:640px){
+  header{padding:10px 14px}
+  header h1{font-size:17px}
+  main{padding:10px;gap:10px}
+  .grid2{gap:10px}
+  .card{padding:12px}
+  .big{font-size:46px;letter-spacing:0}
+  button{padding:9px 12px}
+  input:not([type=checkbox]),select,textarea{font-size:16px}
+  .tbtns>button{flex:1 1 auto}
+  .tools{width:100%;margin-top:8px}
+  .tools>label:first-child{flex:1 1 100%}
+  .tools>label:first-child input{width:100%}
+  .tools>button{flex:1 1 auto}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+  .stat{font-size:22px}
+  #weeks{font-size:12px}
+  #weeks th,#weeks td{padding:5px 2px;white-space:nowrap}
+  #weeks th{font-size:10.5px;letter-spacing:0}
+  #list,#list tbody{display:block}
+  #list thead{display:none}
+  #list tr{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:11px 8px;margin:0 -8px;border-bottom:1px solid var(--line);align-items:center}
+  #list tr.todo{background:var(--todo)}
+  #list td{border:0;padding:0;background:none!important}
+  #list td:nth-child(1){grid-area:1/1;font-weight:600}
+  #list td:nth-child(3){grid-area:1/2;font-weight:600;text-align:right}
+  #list td:nth-child(3)::after{content:" h";font-weight:400;color:var(--mute)}
+  #list td:nth-child(4){grid-area:2/1;color:var(--acc)}
+  #list td:nth-child(2){grid-area:2/2;text-align:right;font-size:13px;color:var(--mute)}
+  #list td:nth-child(5){grid-area:3/1/4/3;max-width:none;padding-top:4px;overflow-wrap:anywhere}
+  #list td:nth-child(6){grid-area:4/1;padding-top:6px;display:flex;align-items:center;gap:6px}
+  #list td:nth-child(6)::after{content:"in report";font-size:13px;color:var(--mute)}
+  #list td:nth-child(7){grid-area:4/2;padding-top:6px;text-align:right}
+  #list td:only-child{grid-area:auto/1/auto/3;font-weight:400}
+  #list input[type=checkbox]{width:18px;height:18px}
+  #settingsBox .row>label,#syncBox .row>label{flex:1 1 100%}
+  #settingsBox .row>label>input,#settingsBox .row>label>select,#syncBox .row>label>input{width:100%!important}
+  #settingsBox .row>label.inline{flex:1 1 100%}
+  #settingsBox .row>button,#syncBox .row>button{flex:1 1 auto}
+  #periods input{width:100%!important}
+  dialog form{padding:14px}
+  .f3{grid-template-columns:1fr 1fr}
+  .f3 input{width:100%}
+}
 </style>
 </head>
 <body>
@@ -76,7 +123,7 @@ details summary{cursor:pointer;font-weight:600}
     <div id="pomo" class="pomo"></div>
     <input id="tNote" placeholder="What are you working on? (goes into the description when you save)" style="width:100%;margin-bottom:10px">
     <div class="row" style="margin-bottom:10px"><span class="mute" id="tToday"></span></div>
-    <div class="row">
+    <div class="row tbtns">
       <button id="bStart" class="go">Start</button>
       <button id="bPause">Pause</button>
       <button id="bStop" class="primary">Finish and save</button>
@@ -98,7 +145,7 @@ details summary{cursor:pointer;font-weight:600}
 <section class="card">
   <div class="row spread">
     <h2 style="margin:0">Entries</h2>
-    <div class="row">
+    <div class="row tools">
       <label>Month<input type="month" id="month"></label>
       <label class="inline"><input type="checkbox" id="allMonths"> All months</label>
       <button id="bAdd">+ Add manually</button>
