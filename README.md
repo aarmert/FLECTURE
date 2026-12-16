@@ -1,6 +1,6 @@
 # FLECTURE
 
-**FLECTURE** = follow_lecture / fuck lecture. FUB, GDÜ ve GKI için çalışma sitesi. Tek dosya (`index.html`), GitHub Pages ile yayında.
+**FLECTURE** = follow_lecture. FUB, GDÜ ve GKI için çalışma sitesi. Tek dosya (`index.html`), GitHub Pages ile yayında.
 
 - İlerleme bu repoda **durmaz**. Site, private `FLECTURE-data` reposundaki `data.json`'a senin token'ınla yazar (Genel › Senkron).
 - Token sadece kullandığın tarayıcıda saklanır, bu repoya hiçbir zaman girmez.
