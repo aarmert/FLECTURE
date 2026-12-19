@@ -271,7 +271,7 @@ fieldset.gb.exam.off .big{color:var(--muted)}
 .pomo .clock.brk{color:var(--muted);border-style:dashed}
 .pomo .ctl{display:grid;gap:10px;min-width:0}
 .pomo .ph{font-size:12.5px;color:var(--muted)}
-.wkh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.wkh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
 .wkh .num{color:var(--fg)}
 .manual{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
 .manual .xin{width:auto}
@@ -1844,7 +1844,7 @@ function swPaint(){
   el.textContent = fmtClock(p.sess + live);
   el.classList.toggle("brk", p.status === "pause");
   var ph = $("sw-ph"); if (ph) ph.textContent = p.status === "run" ? "Sayıyor · "+COURSE[p.c] : p.status === "pause" ? "Pause · "+COURSE[p.c]+" · Devam'a basınca kaldığı yerden sayar" : (p.msg || "Hazır. Başlat'a bas, sayaç sen bitirene kadar sayar.");
-  var td = $("sw-today"); if (td) td.textContent = hrs(minutesOn(key(today())) + live / 60000);
+  var td = $("sw-today"); if (td){ var dm = minutesOn(key(today())) + live / 60000; td.textContent = hrs(dm)+" / "+(DAYMIN/60)+" sa"; var db = $("sw-dbar"); if (db) db.style.width = pct(dm, DAYMIN)+"%"; }
   var wk = $("sw-week"); if (wk){ var wm = weekMinutes(today()) + live / 60000; wk.textContent = hrs(wm)+" / "+(WEEKMIN/60)+" sa"; var b = $("sw-wbar"); if (b) b.style.width = pct(wm, WEEKMIN)+"%"; }
   var sb = $("sw-go"); if (sb) sb.textContent = p.status === "run" ? "⏸ Pause" : p.status === "pause" ? "▶ Devam" : "▶ Başlat";
   var eb = $("sw-end"); if (eb) eb.disabled = p.status === "idle";
@@ -1858,11 +1858,11 @@ function swWin(){
       '<div class="row"><select class="xin" id="sw-c" style="width:auto" aria-label="Ders">'+courses().concat(courses().indexOf(p.c) < 0 ? [p.c] : []).map(function(c){ return '<option value="'+c+'"'+(p.c === c ? " selected" : "")+'>'+COURSE[c]+'</option>'; }).join("")+'</select>'+
       '<button class="xbtn def" type="button" data-act="swgo" id="sw-go">Başlat</button><button class="xbtn" type="button" data-act="swend" id="sw-end">Bitir</button></div>'+
       '<span class="ph" id="sw-ph"></span>'+
-      '<div class="wkh"><span>Bu hafta</span><span class="xpbar"><span id="sw-wbar"></span></span><span class="num" id="sw-week"></span></div>'+
+      '<div class="wkh"><span>Bugün</span><span class="xpbar"><span id="sw-dbar"></span></span><span class="num" id="sw-today"></span><span>Bu hafta</span><span class="xpbar"><span id="sw-wbar"></span></span><span class="num" id="sw-week"></span></div>'+
       '<div class="manual"><span>Sayaçsız çalıştıysan:</span><input class="xin mn" id="man-min" type="number" min="-600" max="600" step="5" inputmode="numeric" placeholder="dk" aria-label="Dakika (yanlışsa eksiyle düzelt)"><select class="xin" id="man-c" aria-label="Ders">'+courses().map(function(c){ return '<option value="'+c+'">'+COURSE[c]+'</option>'; }).join("")+'</select><button class="xbtn" type="button" data-act="manadd">Ekle</button></div>'+
       '<span class="res" id="man-msg" aria-live="polite"></span>'+
     '</div></div>',
-    sb:'<span>Bugün <b id="sw-today"></b></span><span class="grow">Başlat\'a basınca aynı tuş Pause olur. Pause\'daki süre sayılmaz.</span>'});
+    sb:'<span class="grow">Başlat\'a basınca aynı tuş Pause olur. Pause\'daki süre sayılmaz.</span>'});
 }
 
 /* ================= DERS SEKMELERİ ================= */
