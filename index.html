@@ -40,6 +40,7 @@
   --ok:#9ccf8f;
   --bad:#e8877c;
   --warn:#e3a066;
+  --wl:#e993bb;      /* (özel) Work log: iş saati */
   --tc:var(--accent); /* (özel) bağlam rengi: sekme / ders */
   color-scheme:dark;
 }
@@ -61,6 +62,7 @@
     --ok:#2a6a36;
     --bad:#a33a32;
     --warn:#924d0e;
+    --wl:#9a2d63;
     color-scheme:light;
   }
 }
@@ -702,7 +704,7 @@ textarea.bn-notes{width:100%;min-height:9em;font-family:var(--mono,monospace);li
 .cal-nav .sp{flex:1}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.1fr);gap:3px;margin:0 0 var(--gap);font-variant-numeric:tabular-nums}
 .cal-h{padding:0 4px 2px;color:var(--muted);font-size:.85em;white-space:nowrap;overflow:hidden}
-.cal-c{display:grid;grid-template-rows:auto 1fr auto;gap:2px;min-width:0;min-height:62px;padding:3px 4px 4px;border:1px solid var(--line);background:var(--bg2)}
+.cal-c{display:grid;grid-template-rows:auto 1fr auto auto;gap:2px;min-width:0;min-height:62px;padding:3px 4px 4px;border:1px solid var(--line);background:var(--bg2)}
 .cal-c.out{border-color:transparent;background:none}
 .cal-c.off{background:none}
 .cal-c.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -711,6 +713,12 @@ textarea.bn-notes{width:100%;min-height:9em;font-family:var(--mono,monospace);li
 .cal-v{align-self:center;text-align:center;font-weight:700;white-space:nowrap;line-height:1.2}
 .cal-v small{margin-left:.4ch;font-size:.8em;font-weight:400;color:var(--muted)}
 .cal-v.z{font-weight:400;color:var(--muted)}
+.cal-w{text-align:center;white-space:nowrap;line-height:1.2;font-size:.85em;color:var(--wl)}
+.cal-w:empty{display:none}
+.cal-w i{font-style:normal}
+.cal-c.wk .cal-w{text-align:right}
+.st2-sw.wl{background:var(--wl)}
+.st2-dim .wl{color:var(--wl)}
 .cal-b{display:flex;height:4px;background:var(--bg3);overflow:hidden}
 .cal-c.out .cal-b,.cal-c.fut .cal-b,.cal-c.wk .cal-b{visibility:hidden}
 .cal-c.wk{border-color:transparent;border-left-color:var(--line);background:none}
@@ -721,6 +729,8 @@ textarea.bn-notes{width:100%;min-height:9em;font-family:var(--mono,monospace);li
   .cal-c{min-height:54px;padding:2px 2px 3px}
   .cal-v{font-size:.9em}
   .cal-v small{display:block;margin:0}
+  .cal-w{font-size:.8em;font-weight:700}
+  .cal-w i{display:none}
   .cal-h{padding:0 2px 2px}
   .st2-row{grid-template-columns:10.5ch minmax(0,1fr) 7.5ch;gap:.8ch;padding:1px 2px}
   .st2-row.st2-rwk{grid-template-columns:6.5ch minmax(0,1fr) 9.5ch}
@@ -1514,6 +1524,44 @@ document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "hidden"){ if (GH.timer){ clearTimeout(GH.timer); GH.timer = null; ghSync(); } }
   else if (Date.now() - GH.lastPull > 30000) ghSync();
 });
+
+/* ---- Work log (worklog/ sayfası): günlük iş saatleri, sadece okunur ----
+   Aynı sitede olduğu için o sayfanın bu tarayıcıdaki kaydı okunabilir; GitHub bağlıysa worklog.json da çekilir.
+   İkisinden savedAt'i yeni olan kullanılır. Rapora dahil (include) ve saati girilmiş kayıtlar sayılır. */
+var WL = {local:null, remote:null, at:0, busy:false};
+function wlParse(d){
+  if (!d || typeof d !== "object" || !Array.isArray(d.entries)) return null;
+  var del = d.deleted && typeof d.deleted === "object" ? d.deleted : {}, days = {};
+  d.entries.forEach(function(e){
+    if (!e || typeof e !== "object" || e.include === false || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || "")) return;
+    var h = Number(e.hours);
+    if (e.hours == null || !(h > 0)) return;
+    if (e.id && typeof del[e.id] === "string" && del[e.id] >= (e.updatedAt || "")) return;
+    days[e.date] = (days[e.date] || 0) + h;
+  });
+  return {days:days, savedAt:typeof d.savedAt === "string" ? d.savedAt : ""};
+}
+function wlReadLocal(){ try { WL.local = wlParse(JSON.parse(localStorage.getItem("worklog_v2") || "null")); } catch(e){ WL.local = null; } }
+function wlDays(){
+  var a = WL.local, b = WL.remote;
+  if (a && b) return (b.savedAt > a.savedAt ? b : a).days;
+  return (a || b || {days:{}}).days;
+}
+function wlCalRefresh(){ var cb = $("cal-box"); if (cb && !cb.contains(document.activeElement)) cb.innerHTML = st2Cal(); }
+function wlFetch(){
+  wlReadLocal();
+  if (!GH.cfg || WL.busy) return;
+  WL.busy = true;
+  ghApi("/contents/worklog.json").then(function(r){
+    if (!r.ok) return null;
+    return r.json().then(function(j){ try { return wlParse(JSON.parse(b64d(j.content || ""))); } catch(e){ return null; } });
+  }).then(function(x){ WL.remote = x; }, function(){}).then(function(){ WL.busy = false; WL.at = Date.now(); wlCalRefresh(); });
+}
+window.addEventListener("storage", function(e){ if (e.key === "worklog_v2"){ wlReadLocal(); wlCalRefresh(); } });
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible" && Date.now() - WL.at > 30000){ wlReadLocal(); wlCalRefresh(); wlFetch(); }
+});
+wlReadLocal();
 function syncLine(){
   var s = $("sync"), l = $("lastsave"), txt, bad = false;
   if (GH.cfg){
@@ -2415,13 +2463,15 @@ var calM = null;                                                          /* gö
 function calKey(d){ return key(d).slice(0, 7); }
 function calFirst(){                                                      /* geri gidilebilecek ilk ay: plan başı ya da ilk kayıt */
   var ks = Object.keys(state.time).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k) && st2Day(k).all > 0; }).sort();
-  var a = PERIODS[0].from.slice(0, 7), b = ks.length ? ks[0].slice(0, 7) : a;
-  return a < b ? a : b;
+  var wk = Object.keys(wlDays()).sort();
+  var a = PERIODS[0].from.slice(0, 7), b = ks.length ? ks[0].slice(0, 7) : a, c = wk.length ? wk[0].slice(0, 7) : a;
+  return [a, b, c].sort()[0];
 }
 function calVal(min){                                                     /* hücre: "2,5 sa" · "45 dk" */
   if (!(min >= 1)) return "";
   return min < 59.5 ? Math.round(min)+'<small>dk</small>' : st2Sa(min)+'<small>sa</small>';
 }
+function calWl(h){ return h > 0 ? '<i>iş </i>'+st2Num(h, 1)+'<i> sa</i>' : ""; }  /* hücre: "iş 4 sa" (Work log); dar ekranda sadece "4" */
 function st2Cal(){
   var t = today(), cur = calKey(t), first = calFirst();
   var m = calM && calM >= first && calM <= cur ? calM : cur;
@@ -2430,11 +2480,12 @@ function st2Cal(){
     '<b>'+ST2MN[mo]+' '+y+'</b>'+
     '<button class="xbtn sq" type="button" data-act="calnav" data-d="1"'+(m >= cur ? " disabled" : "")+' aria-label="Sonraki ay">›</button>'+
     '<span class="sp"></span>'+(m !== cur ? '<button class="xbtn sm" type="button" data-act="calnav" data-d="0">Bu ay</button>' : "")+'</div>';
-  h += st2Legend("");
+  var wd = wlDays(), wlOn = Object.keys(wd).length > 0;
+  h += st2Legend("").replace(/<\/div>$/, wlOn ? '<span><i class="st2-sw wl"></i>İş (Work log)</span></div>' : "</div>");
   h += '<div class="cal">'+ST2DN.map(function(n){ return '<span class="cal-h">'+n+'</span>'; }).join("")+'<span class="cal-h" style="text-align:right">Hafta</span>';
-  var tot = 0, by = {F:0, G:0, E:0}, nd = 0, best = null;
+  var tot = 0, by = {F:0, G:0, E:0}, nd = 0, best = null, wtot = 0, wnd = 0;
   for (var w = monday(d0); w <= d1; w = addDays(w, 7)){
-    var ws = 0;
+    var ws = 0, wws = 0;
     for (var i = 0; i < 7; i++){
       var d = addDays(w, i), inM = d >= d0 && d <= d1;
       if (!inM){ h += '<div class="cal-c out" aria-hidden="true"></div>'; continue; }
@@ -2443,19 +2494,22 @@ function st2Cal(){
       if (r.all >= 1){ nd++; if (!best || r.all > best.v) best = {v:r.all, d:d}; }
       var sc = Math.max(DAYMIN, r.all), seg = "";
       CS.forEach(function(c){ if (r[c] > 0) seg += '<span class="st2-seg '+c+'" style="width:'+(r[c] / sc * 100).toFixed(2)+'%"></span>'; });
-      var v = calVal(r.all);
-      h += '<div class="cal-c'+(now ? " now" : "")+(fut ? " fut" : "")+(off ? " off" : "")+'" title="'+esc(ST2DN[i]+" "+st2D(d)+": "+(state.off[key(d)] && i < 5 ? "tatil · " : "")+st2Split(r))+'">'+
+      var v = calVal(r.all), wh = wd[key(d)] || 0;
+      if (wh > 0){ wws += wh; wtot += wh; wnd++; }
+      h += '<div class="cal-c'+(now ? " now" : "")+(fut ? " fut" : "")+(off ? " off" : "")+'" title="'+esc(ST2DN[i]+" "+st2D(d)+": "+(state.off[key(d)] && i < 5 ? "tatil · " : "")+st2Split(r)+(wh > 0 ? " · iş "+st2Num(wh, 2)+" sa" : ""))+'">'+
         '<span class="cal-d">'+d.getDate()+(now ? '<span class="st2-sr"> (bugün)</span>' : "")+'</span>'+
         '<span class="cal-v'+(v ? "" : " z")+'">'+(v || (fut ? "" : state.off[key(d)] && i < 5 ? "tatil" : "·"))+'</span>'+
+        '<span class="cal-w">'+calWl(wh)+'</span>'+
         '<span class="cal-b">'+seg+'</span></div>';
     }
-    h += '<div class="cal-c wk"><span class="cal-d"></span><span class="cal-v'+(ws >= 1 ? "" : " z")+'">'+(calVal(ws) || "·")+'</span><span class="cal-b"></span></div>';
+    h += '<div class="cal-c wk"><span class="cal-d"></span><span class="cal-v'+(ws >= 1 ? "" : " z")+'">'+(calVal(ws) || "·")+'</span><span class="cal-w">'+calWl(wws)+'</span><span class="cal-b"></span></div>';
   }
   h += '</div>';
   h += '<p class="st2-dim">'+(tot >= 1 ?
     '<b>'+ST2MN[mo]+' toplamı '+st2Dur(tot)+'</b> · '+nd+' gün çalıştın, çalıştığın günlerde ortalama '+st2Dur(tot / nd)+' · en uzun gün '+st2D(best.d)+' ('+st2Dur(best.v)+'). '+
       CS.filter(function(c){ return by[c] >= 1; }).map(function(c){ return COURSE[c]+" "+st2Dur(by[c]); }).join(" · ")+"." :
     "Bu ay süre kaydı yok.")+
+    (wtot > 0 ? ' <span class="wl">İş (Work log): '+st2Num(wtot, 1)+' sa, '+wnd+' gün.</span>' : "")+
     ' Hücrenin altındaki çizgi günlük '+(DAYMIN/60)+' saate göre dolar.</p>';
   return h;
 }
@@ -3162,6 +3216,7 @@ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){ storageOk = f
 renderInfo();
 showTab((location.hash || "").replace("#", "") || "simdi");
 if (GH.cfg) ghSync(); else connectDb();
+wlFetch();
 setInterval(swTick, 1000);
 setInterval(function(){ $("clock").textContent = hm(new Date()); }, 20000);
 var lastDay = key(today());
