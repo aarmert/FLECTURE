@@ -1061,8 +1061,8 @@ var VIDS = [
   ["BoGg9H_nujo","Optische Quantentopfgeräte","7:58","Ü8 A9f"],
   ["Q_rBTDwaNt0","Finite Quantum Well Explained – Part 1","11:49","Ü2 A2"],
   ["DompUe-3_MY","Endlicher Quantentopf Teil 2","13:22","Ü2 A2"],
-  ["4S6ixR2kIHQ","Endlicher Quantentopf Teil 3","12:05","Ü4 A2"],
-  ["tjUtPJApWh0","Endlicher Quantentopf Teil 4 – Ungerade Zustände","9:48","Ü4 A2"],
+  ["4S6ixR2kIHQ","Endlicher Quantentopf Teil 3","12:05","tek kuyunun grafik çözümü (Ü2 A2) · Ü4 A2'de hesap yok, opsiyonel"],
+  ["tjUtPJApWh0","Endlicher Quantentopf Teil 4 – Ungerade Zustände","9:48","Ü4 A2a · simetrik/antisimetrik için 0:00–1:15 yeter"],
   ["cPXAoGnexdw","Finite Quantum Well Example","7:58","OFE21 A2e"],
   ["tlTMgt11_J0","Dealing with Schrödinger's Equation – The Hamiltonian","14:35","Ü2 A1c, Ü3 A2"],
   ["EhHk2M5sQ_c","Einführung in das Variationsprinzip","10:49","Übung'da yok · opsiyonel"],
@@ -1083,7 +1083,7 @@ var VIDS = [
   ["OPt08cp0QLI","Continuity Equation Semiconductor Derivation Part 2","","Ü7 A2"],
   ["vQ1byq4lY24","Quasi-Fermi Levels Explained","","Ü7 A3, Ü8 A1"],
   ["1hoxtXQyjBA","Resonanztunneldiode | Festkörperphysik","","Ü3 A1"],
-  ["Z27AvP8GDQg","H-Atom (Formelsammlung'undaki video)","","Ü4 A1"],
+  ["Z27AvP8GDQg","Koordinationszahl von Kristallgittern (sc, bcc, fcc)","8:26","Ü4 A3 · Ü4'te sorulmuyor, Bonus'taki kafes sorusu için"],
   ["SPnKEcUNf7E","Finding the Hole Concentration in a Semiconductor","10:59","Ü6 A2–3"],
   ["Y_OpjTYALLw","Schottky Diode Part 1 – Band Diagram","11:32","Ü9 A1–A2"],
   ["yaPxtFLA3Ck","Schottky Diode Part 2 – Depletion Region and Capacitance","9:48","Ü9 A2e"],
@@ -1102,7 +1102,15 @@ var VIDS = [
   ["szfDdWmWuT0","Not Gate Using Transistors","6:09","Ü10 A11c"],
   ["uUo9IOiizHA","Why are NMOS transistors always connected to ground?","9:10","Ü10 A11"],
   ["xhyg_3lyYyc","Diode Diffusion Resistance Derivation","9:21","Ü10 A6a · diyot için, aynı mantık"],
-  ["2p7YpVTufRE","Diffusion Capacitance Derivation","13:48","Ü10 A6b · diyot için, aynı mantık"]
+  ["2p7YpVTufRE","Diffusion Capacitance Derivation","13:48","Ü10 A6b · diyot için, aynı mantık"],
+  ["X2dur9QekfY","Symmetric Double Square Well","5:25","Ü4 A2a–b · bariyer inceldikçe yarılma büyür"],
+  ["vC0kVOSBKi0","The Electron Wavenumber k","9:55","Ü4 A2c · 4:00–8:30 yeter: enerji büyüyünce λ kısalır"],
+  ["CDO0RO0hlA4","Gekoppelte Potentialtöpfe (BrainGain)","21:36","Ü4 A2a–f çözümü, önce kendin dene · 10:30'da değişen f değil λ · yarılan iki düzey iki ayrı durum"],
+  ["1N3qw1eUz6Y","Kristalle: kristallin / polykristallin / amorph (BrainGain)","15:40","Ü4 A3a–d · 11:00: yavaş katılaşan eriyik amorf değil polikristal olur"],
+  ["2QHE7Oyr0PU","Balmer-Serie: Wellenlänge berechnen","7:27","Ü4 A1a"],
+  ["2e31oqxlkJg","Quantenmechanik 7: Atomorbitale","8:09","Ü4 A1b, h · orbital = duran olasılık dalgası"],
+  ["2EeUpwWrgrw","Hydrogen Ground State: Expectation Values","19:42","Ü4 A1g · 7:00–10:45 yeter: ⟨r⟩ = 3/2 a0"],
+  ["Ui75HZSaM-8","Quantenzahlen & das Wasserstoffatom (BrainGain)","49:29","Ü4 A1a–g çözümü, önce kendin dene · 32:30'da R21'in x çarpanı eksik"]
 ];
 /* FUB: [Übung, konu, opsiyonel] */
 var FUBG = [
@@ -1125,7 +1133,7 @@ var FUBA = {
   1:[["v",1],["A1","Unschärferelation",.4],["A2","Photoeffekt",.4],["A3","Doppelspalt-Experiment",.4],["A4","SGL, Wellenfunktion, Wahrscheinlichkeitsdichte",.4]],
   2:[["f","Formelsammlung Ü2–4 (A4 sayfası, Notion'dan)"],["v",10],["v",2],["v",5],["v",6],["A1","Parabolisches Potential (harm. Oszillator)",1.5],["A2","Potentialtopf mit endlich hohen Wänden",1.5],["A3","Stückweise konstantes Potential",1],["A4","Zusatz: Unschärfe im unendlichen Topf",.75,"Lösung'un son sayfası"]],
   3:[["v",9],["v",28],["A1","Reflexion an Potentialstufe, Tunneleffekt",1.5],["A2","Harmonischer Oszillator 2D / 3D",1]],
-  4:[["v",7],["v",8],["v",29],["A1","Wasserstoffatom",1],["A2","Gekoppelte Potentialtöpfe",1],["A3","Kristalle (okuma, 3 cümle özet)",.5]],
+  4:[["v",53],["v",54],["v",55],["v",56],["v",8],["v",49],["v",50],["v",51],["v",52],["v",29],["v",7],["A1","Wasserstoffatom",1],["A2","Gekoppelte Potentialtöpfe",1],["A3","Kristalle (okuma, 3 cümle özet)",.5]],
   5:[["f","HL sayfası: W(k), v, m_eff, D(E), n_i, Fermi"],["v",13],["v",14],["v",15],["A1","Bloch-Oszillationen",1.5],["A2","Kronig-Penney-Modell",1]],
   6:[["v",3],["v",16],["v",17],["v",18],["v",30],["A1","Zustandsdichte",1.5],["A2","Intrinsische Halbleiter",1],["A3","Fermi-Energie im intrinsischen HL",1]],
   7:[["v",19],["v",20],["v",23],["v",24],["v",26],["A1","Störstellenleitung vs. intrinsische Leitung",1],["A2","Halbleiter unter Beleuchtung",1.5],["A3","pn-Übergang (Banddiagramm)",1]],
@@ -1139,13 +1147,13 @@ var FUBA = {
 /* FUB çalışma sırası: önce temel (Ü2), yarı iletken zinciri, QM'in kalanı, Bauelemente, Ü1 en son */
 var FUBQ = [
   [2,"f","v10","v2","v5","A4","v6","A1","A2","A3"],
-  [4,"v7","v8","A2","A3"],
+  [4,"v8","v49","v50","A2","v51","v52","A3"],
   [5,"f","v13","v14","A1","v15","A2"],
   [6,"v3","v16","A1","A2","v17","v18","v30","A3"],
   [7,"v19","A1","v20","v23","v24","v26","A2","A3"],
   [8,"f","v27","v22","A1","A2","A3","A4","v4","A5","A6","A7","A8","A9","A10"],
   [3,"v9","v28","A1","A2"],
-  [4,"v29","A1"],
+  [4,"v53","v54","v55","A1","v56","v29","v7"],
   [9,"f","v31","A1","v32","A2","A3","v33","A4","v34","v35","v36","A5","v37","v38","A6","A7","A8","A9","A10","v39","A11"],
   [10,"f","v40","A1","A2","A3","v41","v42","A4","A5","v47","v48","A6","v43","A7","A8","v44","A9","A10","v45","v46","A11"],
   [11,"f","A1","A2"],[12,"f","A1","A2"],[13,"f","A1","A2"],
