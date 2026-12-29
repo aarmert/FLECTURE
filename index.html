@@ -1244,6 +1244,46 @@ var GKIV = [
   ["Generalisierung auf neuen Daten", "30.11. Schäfer"],
   ["Darstellungen und Gruppen lernen (PCA, Autoencoder, Clustering)", "07.12. Neumann"]
 ];
+/* GKI videoları: [YouTube id, başlık, süre, Vorlesung no (bu Vorlesung'un slaytlarından sonra gelir), not]. */
+var KVID = [
+  ["7ArmBVF2dCs","StatQuest: Linear Regression","27:27",2,"slayt 11, 14, 19"],
+  ["bMccdk8EdGo","StatQuest: R-squared","11:01",2,"slayt 22"],
+  ["Q81RR3yKn30","StatQuest: Regularization Part 1 – Ridge (L2)","20:27",2,"slayt 31–34"],
+  ["9wCnvr7Xw4E","StatQuest: Bayes' Theorem","14:00",2,"slayt 36–44"],
+  ["XepXtl9YKwc","StatQuest: Maximum Likelihood","6:12",2,"slayt 46–50"],
+  ["Kdsp6soqA7o","StatQuest: The Confusion Matrix","7:13",3,"slayt 10, 12"],
+  ["vP06aMoz4v8","StatQuest: Sensitivity and Specificity","11:47",3,"slayt 12"],
+  ["4jRBRDbJemM","StatQuest: ROC and AUC","16:17",3,"slayt 15"],
+  ["yIYKR4sgzI8","StatQuest: Logistic Regression","8:48",3,"slayt 29"],
+  ["BfKanl1aSG0","StatQuest: Logistic Regression Pt 2 – Maximum Likelihood","10:23",3,"slayt 30, 56"],
+  ["sDv4f4s2SB8","StatQuest: Gradient Descent, Step-by-Step","23:54",3,"slayt 37–42"],
+  ["vMh0zPT0tLI","StatQuest: Stochastic Gradient Descent","10:53",3,"slayt 43–45"],
+  ["KpKog-L9veg","StatQuest: ArgMax and SoftMax","14:03",3,"slayt 50–53"],
+  ["6ArSys5qHAU","StatQuest: Cross Entropy","9:31",3,"slayt 50–53"],
+  ["aircAruvnKk","3Blue1Brown: But what is a neural network?","18:40",4,"bütün ders"],
+  ["68BZ5f7P94E","StatQuest: ReLU In Action","8:58",4,"aktivasyon fonksiyonları"],
+  ["HGwBXDKFk9I","StatQuest: Convolutional Neural Networks (CNNs)","15:24",4,"VL9 konusu · slaytı henüz klasörde yok"],
+  ["IHZwWFHWa-w","3Blue1Brown: Gradient descent, how neural networks learn","20:33",5,"backprop'tan önce"],
+  ["Ilg3gGewQ5U","3Blue1Brown: Backpropagation, intuitively","12:47",5,"slayt 6–31"],
+  ["tIeHLnjs5U8","3Blue1Brown: Backpropagation calculus","10:18",5,"slayt 6–31 · sonra 2–2–1 ağını elle çöz"],
+  ["IN2XmBhILt4","StatQuest: Backpropagation Main Ideas","17:34",5,"slayt 6–31"],
+  ["JXQT_vxqwIs","Andrew Ng: Adam Optimization Algorithm","7:08",5,"slayt 40–57"],
+  ["EuBBz3bI-aA","StatQuest: Bias and Variance","6:36",6,"slayt 9, 23"],
+  ["fSytzGwwBVw","StatQuest: Cross Validation","6:05",6,"slayt 26–28, 31 · VL2 slayt 30"],
+  ["n9jz7G68pVg","Krish Naik: What is Data Leakage?","10:49",6,"slayt 29–30 · VL3 slayt 9"],
+  ["NGf0voTMlcs","StatQuest: Regularization Part 2 – Lasso (L1)","8:19",6,"slayt 37"],
+  ["Xm2C_gTAl8c","StatQuest: Ridge vs Lasso, Visualized","9:06",6,"slayt 37 · eski sınavda soruldu"],
+  ["D8PJAL-MZv8","Andrew Ng: Dropout Regularization","9:26",6,"slayt 50"],
+  ["Xz0x-8-cgaQ","StatQuest: Bootstrapping Main Ideas","9:27",6,"slayt 51"],
+  ["g9c66TUylZ4","StatQuest: Regression Trees","22:33",6,"slayt 53–54"],
+  ["_L39rN6gz7Y","StatQuest: Decision and Classification Trees","18:08",6,"slayt 53–54"],
+  ["J4Wdy0Wc_xQ","StatQuest: Random Forests Part 1","9:54",6,"slayt 48, 55"],
+  ["LsK-xG1cLYA","StatQuest: AdaBoost","20:54",6,"slayt 56"],
+  ["HMOI_lkzW08","StatQuest: PCA main ideas in only 5 minutes","6:05",7,"slayt 8"],
+  ["FgakZw6K1QQ","StatQuest: PCA, Step-by-Step","21:58",7,"slayt 13, 14, 20, 26 · sonra slayt 15–19'daki elle örnek"],
+  ["hZ4a4NgM3u0","Deepia: Autoencoders","11:41",7,"slayt 28–39"],
+  ["4b5d3muPQmA","StatQuest: K-means clustering","8:30",7,"slayt 41–55"]
+];
 var GKIU = [
   [1, "Python/NumPy-Tutorial (bewertet değil)", "29.10.", [["Notebook", "ex_01_introduction (bwJupyter'a yine de ver)", .5, "test turu, puana girmez"]]],
   [2, "Regression und Klassifikation", "19.11.", [
@@ -1317,9 +1357,12 @@ function buildItems(){
   });
   I.G.filter(function(it){ return it.k === "a" && it.opt; }).forEach(gPush);
   /* GKI (Grundlagen der KI, WS26/27): her Übung = Teori Aufgabe'ları + Jupyter notebook (bwJupyter'a teslim) */
-  G.E.push({key:"KV", name:"Vorlesung", sub:"Pazartesi dersleri · slaytlar", opt:false});
+  G.E.push({key:"KV", name:"Vorlesung", sub:"Pazartesi dersleri · slaytlar + videolar", opt:false});
   GKIV.forEach(function(v, i){
     I.E.push({id:"Kv"+(i+1), c:"E", g:"KV", k:"f", lab:"Sayfa", t:"Vorlesung "+(i+1)+" · "+v[0], w:FW, note:v[1]+" · slaytlar", ub:0});
+    KVID.forEach(function(x){
+      if (x[3] === i+1) I.E.push({id:"Kyt"+x[0], c:"E", g:"KV", k:"v", lab:"VL"+x[3]+" Video", t:x[1], w:VW, note:x[2]+" · "+x[4], ub:0, vl:x[3], url:"https://www.youtube.com/watch?v="+x[0]});
+    });
   });
   GKIU.forEach(function(u){
     G.E.push({key:"K"+u[0], name:"Ü"+u[0], sub:u[1]+(u[2] ? " · teslim "+u[2] : ""), opt:false});
@@ -1330,6 +1373,7 @@ function buildItems(){
   var kq = [];
   for (var n = 1; n <= GKIU.length; n++){
     var v = I.E.filter(function(it){ return it.id === "Kv"+n; })[0]; if (v) kq.push(v.id);
+    I.E.filter(function(it){ return it.k === "v" && it.vl === n; }).forEach(function(it){ kq.push(it.id); });
     I.E.filter(function(it){ return it.ub === n && it.k === "a"; }).forEach(function(it){ kq.push(it.id); });
   }
   I.E.filter(function(it){ return it.k === "f" && kq.indexOf(it.id) < 0; }).forEach(function(it){ kq.push(it.id); });
