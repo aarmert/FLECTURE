@@ -1244,30 +1244,34 @@ var GKIV = [
   ["Generalisierung auf neuen Daten", "30.11. Schäfer"],
   ["Darstellungen und Gruppen lernen (PCA, Autoencoder, Clustering)", "07.12. Neumann"]
 ];
-/* GKI videoları: [YouTube id, başlık, süre, Vorlesung no (bu Vorlesung'un slaytlarından sonra gelir), not]. */
+/* GKI videoları: [YouTube id, başlık, süre, yer, not]. Yer "Übung-Aufgabe" ise (ör. "2-1") o Aufgabe'den hemen önce gelir;
+   sayı ise henüz Übung'u olmayan konu: o Vorlesung'un slaytlarından sonra gelir. Ü4–7 yayınlanınca sayıyı "Ü-A" ile değiştir. */
 var KVID = [
-  ["7ArmBVF2dCs","StatQuest: Linear Regression","27:27",2,"slayt 11, 14, 19"],
-  ["bMccdk8EdGo","StatQuest: R-squared","11:01",2,"slayt 22"],
-  ["Q81RR3yKn30","StatQuest: Regularization Part 1 – Ridge (L2)","20:27",2,"slayt 31–34"],
-  ["9wCnvr7Xw4E","StatQuest: Bayes' Theorem","14:00",2,"slayt 36–44"],
-  ["XepXtl9YKwc","StatQuest: Maximum Likelihood","6:12",2,"slayt 46–50"],
-  ["Kdsp6soqA7o","StatQuest: The Confusion Matrix","7:13",3,"slayt 10, 12"],
-  ["vP06aMoz4v8","StatQuest: Sensitivity and Specificity","11:47",3,"slayt 12"],
-  ["4jRBRDbJemM","StatQuest: ROC and AUC","16:17",3,"slayt 15"],
-  ["yIYKR4sgzI8","StatQuest: Logistic Regression","8:48",3,"slayt 29"],
-  ["BfKanl1aSG0","StatQuest: Logistic Regression Pt 2 – Maximum Likelihood","10:23",3,"slayt 30, 56"],
-  ["sDv4f4s2SB8","StatQuest: Gradient Descent, Step-by-Step","23:54",3,"slayt 37–42"],
-  ["vMh0zPT0tLI","StatQuest: Stochastic Gradient Descent","10:53",3,"slayt 43–45"],
-  ["KpKog-L9veg","StatQuest: ArgMax and SoftMax","14:03",3,"slayt 50–53"],
-  ["6ArSys5qHAU","StatQuest: Cross Entropy","9:31",3,"slayt 50–53"],
-  ["aircAruvnKk","3Blue1Brown: But what is a neural network?","18:40",4,"bütün ders"],
-  ["68BZ5f7P94E","StatQuest: ReLU In Action","8:58",4,"aktivasyon fonksiyonları"],
+  ["7ArmBVF2dCs","StatQuest: Linear Regression","27:27","2-1","VL2 slayt 11, 14, 19"],
+  ["_IgyaD7vOOA","StatQuest: Conditional Probabilities","10:56","2-2","A2a · VL2 slayt 36–44"],
+  ["9wCnvr7Xw4E","StatQuest: Bayes' Theorem","14:00","2-2","A2a · VL2 slayt 36–44"],
+  ["XepXtl9YKwc","StatQuest: Maximum Likelihood","6:12","2-2","A2b–c · VL2 slayt 46–50"],
+  ["4KKV9yZCoM4","StatQuest: Maximum Likelihood for the Binomial Distribution","11:24","2-2","A2b · madeni para örneğinin kendisi"],
+  ["Kdsp6soqA7o","StatQuest: The Confusion Matrix","7:13","2-3","A3a · VL3 slayt 10, 12"],
+  ["vP06aMoz4v8","StatQuest: Sensitivity and Specificity","11:47","2-3","A3a · VL3 slayt 12"],
+  ["yIYKR4sgzI8","StatQuest: Logistic Regression","8:48","2-3","A3b · VL3 slayt 29"],
+  ["Q81RR3yKn30","StatQuest: Regularization Part 1 – Ridge (L2)","20:27","2-4","4.5 fit_ridge · VL2 slayt 31–34"],
+  ["BfKanl1aSG0","StatQuest: Logistic Regression Pt 2 – Maximum Likelihood","10:23","2-4","4.7 bce_loss · VL3 slayt 30, 56"],
+  ["sDv4f4s2SB8","StatQuest: Gradient Descent, Step-by-Step","23:54","2-4","4.8 bce_gradient · VL3 slayt 37–42"],
+  ["4jRBRDbJemM","StatQuest: ROC and AUC","16:17","2-4","4.10 binary_metrics · VL3 slayt 15"],
+  ["KpKog-L9veg","StatQuest: ArgMax and SoftMax","14:03","2-4","4.11 Softmax · VL3 slayt 50–53"],
+  ["aircAruvnKk","3Blue1Brown: But what is a neural network?","18:40","3-1","VL4 bütün ders"],
+  ["68BZ5f7P94E","StatQuest: ReLU In Action","8:58","3-1","VL4 slayt 26"],
+  ["6ArSys5qHAU","StatQuest: Cross Entropy","9:31","3-1","VL3 slayt 50–53 · VL5 slayt 11"],
+  ["IHZwWFHWa-w","3Blue1Brown: Gradient descent, how neural networks learn","20:33","3-1","backprop'tan önce"],
+  ["Ilg3gGewQ5U","3Blue1Brown: Backpropagation, intuitively","12:47","3-1","VL5 slayt 6–31"],
+  ["tIeHLnjs5U8","3Blue1Brown: Backpropagation calculus","10:18","3-1","VL5 slayt 6–31"],
+  ["xBEh66V9gZo","StatQuest: Cross Entropy Derivatives and Backpropagation","22:08","3-1","Softmax + Kreuzentropie türevi, A1'in konusu"],
+  ["IN2XmBhILt4","StatQuest: Backpropagation Main Ideas","17:34","3-2","sayıyla örnek · VL5 slayt 6–31"],
+  ["vMh0zPT0tLI","StatQuest: Stochastic Gradient Descent","10:53","3-3","3.1 Mini-Batches · VL3 slayt 43–45"],
+  ["JXQT_vxqwIs","Andrew Ng: Adam Optimization Algorithm","7:08","3-3","3.12 Adam.step · VL5 slayt 40–57"],
+  ["bMccdk8EdGo","StatQuest: R-squared","11:01",2,"slayt 22 · Übung'da yok"],
   ["HGwBXDKFk9I","StatQuest: Convolutional Neural Networks (CNNs)","15:24",4,"VL9 konusu · slaytı henüz klasörde yok"],
-  ["IHZwWFHWa-w","3Blue1Brown: Gradient descent, how neural networks learn","20:33",5,"backprop'tan önce"],
-  ["Ilg3gGewQ5U","3Blue1Brown: Backpropagation, intuitively","12:47",5,"slayt 6–31"],
-  ["tIeHLnjs5U8","3Blue1Brown: Backpropagation calculus","10:18",5,"slayt 6–31 · sonra 2–2–1 ağını elle çöz"],
-  ["IN2XmBhILt4","StatQuest: Backpropagation Main Ideas","17:34",5,"slayt 6–31"],
-  ["JXQT_vxqwIs","Andrew Ng: Adam Optimization Algorithm","7:08",5,"slayt 40–57"],
   ["EuBBz3bI-aA","StatQuest: Bias and Variance","6:36",6,"slayt 9, 23"],
   ["fSytzGwwBVw","StatQuest: Cross Validation","6:05",6,"slayt 26–28, 31 · VL2 slayt 30"],
   ["n9jz7G68pVg","Krish Naik: What is Data Leakage?","10:49",6,"slayt 29–30 · VL3 slayt 9"],
@@ -1367,6 +1371,9 @@ function buildItems(){
   GKIU.forEach(function(u){
     G.E.push({key:"K"+u[0], name:"Ü"+u[0], sub:u[1]+(u[2] ? " · teslim "+u[2] : ""), opt:false});
     u[3].forEach(function(x, j){
+      KVID.forEach(function(v){
+        if (v[3] === u[0]+"-"+(j+1)) I.E.push({id:"Kyt"+v[0], c:"E", g:"K"+u[0], k:"v", lab:"Ü"+u[0]+" Video", t:v[1], w:VW, ub:u[0], opt:false, note:v[2]+" · "+v[4], url:"https://www.youtube.com/watch?v="+v[0]});
+      });
       I.E.push({id:"K"+u[0]+"-"+(j+1), c:"E", g:"K"+u[0], k:"a", lab:x[0], t:x[1], w:x[2], ub:u[0], opt:false, note:x[3] || ""});
     });
   });
@@ -1374,9 +1381,9 @@ function buildItems(){
   for (var n = 1; n <= GKIU.length; n++){
     var v = I.E.filter(function(it){ return it.id === "Kv"+n; })[0]; if (v) kq.push(v.id);
     I.E.filter(function(it){ return it.k === "v" && it.vl === n; }).forEach(function(it){ kq.push(it.id); });
-    I.E.filter(function(it){ return it.ub === n && it.k === "a"; }).forEach(function(it){ kq.push(it.id); });
+    I.E.filter(function(it){ return it.ub === n; }).forEach(function(it){ kq.push(it.id); });
   }
-  I.E.filter(function(it){ return it.k === "f" && kq.indexOf(it.id) < 0; }).forEach(function(it){ kq.push(it.id); });
+  I.E.filter(function(it){ return kq.indexOf(it.id) < 0; }).forEach(function(it){ kq.push(it.id); });
   kq.forEach(function(id){ Q.E.push(id); });
   return {I:I, G:G, Q:Q};
 }
