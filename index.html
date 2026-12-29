@@ -1244,8 +1244,8 @@ var GKIV = [
   ["Generalisierung auf neuen Daten", "30.11. Schäfer"],
   ["Darstellungen und Gruppen lernen (PCA, Autoencoder, Clustering)", "07.12. Neumann"]
 ];
-/* GKI videoları: [YouTube id, başlık, süre, yer, not]. Yer "Übung-Aufgabe" ise (ör. "2-1") o Aufgabe'den hemen önce gelir;
-   sayı ise henüz Übung'u olmayan konu: o Vorlesung'un slaytlarından sonra gelir. Ü4–7 yayınlanınca sayıyı "Ü-A" ile değiştir. */
+/* GKI videoları: [YouTube id, başlık, süre, "Übung-Aufgabe" (o Aufgabe'den hemen önce gelir), not].
+   Ü4–6 henüz yayınlanmadı: VL6 → Ü4, VL7 → Ü5, CNN → Ü6 tahmin; föyler çıkınca Aufgabe'lere göre düzelt. */
 var KVID = [
   ["7ArmBVF2dCs","StatQuest: Linear Regression","27:27","2-1","VL2 slayt 11, 14, 19"],
   ["_IgyaD7vOOA","StatQuest: Conditional Probabilities","10:56","2-2","A2a · VL2 slayt 36–44"],
@@ -1270,23 +1270,23 @@ var KVID = [
   ["IN2XmBhILt4","StatQuest: Backpropagation Main Ideas","17:34","3-2","sayıyla örnek · VL5 slayt 6–31"],
   ["vMh0zPT0tLI","StatQuest: Stochastic Gradient Descent","10:53","3-3","3.1 Mini-Batches · VL3 slayt 43–45"],
   ["JXQT_vxqwIs","Andrew Ng: Adam Optimization Algorithm","7:08","3-3","3.12 Adam.step · VL5 slayt 40–57"],
-  ["bMccdk8EdGo","StatQuest: R-squared","11:01",2,"slayt 22 · Übung'da yok"],
-  ["HGwBXDKFk9I","StatQuest: Convolutional Neural Networks (CNNs)","15:24",4,"VL9 konusu · slaytı henüz klasörde yok"],
-  ["EuBBz3bI-aA","StatQuest: Bias and Variance","6:36",6,"slayt 9, 23"],
-  ["fSytzGwwBVw","StatQuest: Cross Validation","6:05",6,"slayt 26–28, 31 · VL2 slayt 30"],
-  ["n9jz7G68pVg","Krish Naik: What is Data Leakage?","10:49",6,"slayt 29–30 · VL3 slayt 9"],
-  ["NGf0voTMlcs","StatQuest: Regularization Part 2 – Lasso (L1)","8:19",6,"slayt 37"],
-  ["Xm2C_gTAl8c","StatQuest: Ridge vs Lasso, Visualized","9:06",6,"slayt 37 · eski sınavda soruldu"],
-  ["D8PJAL-MZv8","Andrew Ng: Dropout Regularization","9:26",6,"slayt 50"],
-  ["Xz0x-8-cgaQ","StatQuest: Bootstrapping Main Ideas","9:27",6,"slayt 51"],
-  ["g9c66TUylZ4","StatQuest: Regression Trees","22:33",6,"slayt 53–54"],
-  ["_L39rN6gz7Y","StatQuest: Decision and Classification Trees","18:08",6,"slayt 53–54"],
-  ["J4Wdy0Wc_xQ","StatQuest: Random Forests Part 1","9:54",6,"slayt 48, 55"],
-  ["LsK-xG1cLYA","StatQuest: AdaBoost","20:54",6,"slayt 56"],
-  ["HMOI_lkzW08","StatQuest: PCA main ideas in only 5 minutes","6:05",7,"slayt 8"],
-  ["FgakZw6K1QQ","StatQuest: PCA, Step-by-Step","21:58",7,"slayt 13, 14, 20, 26 · sonra slayt 15–19'daki elle örnek"],
-  ["hZ4a4NgM3u0","Deepia: Autoencoders","11:41",7,"slayt 28–39"],
-  ["4b5d3muPQmA","StatQuest: K-means clustering","8:30",7,"slayt 41–55"]
+  ["bMccdk8EdGo","StatQuest: R-squared","11:01","2-4","VL2 slayt 22 · regresyonun ne kadar iyi olduğu"],
+  ["HGwBXDKFk9I","StatQuest: Convolutional Neural Networks (CNNs)","15:24","6-1","VL9 konusu · Ü6 tahmini, föy çıkınca kontrol et"],
+  ["EuBBz3bI-aA","StatQuest: Bias and Variance","6:36","4-1","VL6 slayt 9, 23"],
+  ["fSytzGwwBVw","StatQuest: Cross Validation","6:05","4-1","VL6 slayt 26–28, 31 · VL2 slayt 30"],
+  ["n9jz7G68pVg","Krish Naik: What is Data Leakage?","10:49","4-1","VL6 slayt 29–30 · VL3 slayt 9"],
+  ["NGf0voTMlcs","StatQuest: Regularization Part 2 – Lasso (L1)","8:19","4-1","VL6 slayt 37"],
+  ["Xm2C_gTAl8c","StatQuest: Ridge vs Lasso, Visualized","9:06","4-1","VL6 slayt 37 · eski sınavda soruldu"],
+  ["D8PJAL-MZv8","Andrew Ng: Dropout Regularization","9:26","4-1","VL6 slayt 50"],
+  ["Xz0x-8-cgaQ","StatQuest: Bootstrapping Main Ideas","9:27","4-1","VL6 slayt 51"],
+  ["g9c66TUylZ4","StatQuest: Regression Trees","22:33","4-1","VL6 slayt 53–54"],
+  ["_L39rN6gz7Y","StatQuest: Decision and Classification Trees","18:08","4-1","VL6 slayt 53–54"],
+  ["J4Wdy0Wc_xQ","StatQuest: Random Forests Part 1","9:54","4-1","VL6 slayt 48, 55"],
+  ["LsK-xG1cLYA","StatQuest: AdaBoost","20:54","4-1","VL6 slayt 56"],
+  ["HMOI_lkzW08","StatQuest: PCA main ideas in only 5 minutes","6:05","5-1","VL7 slayt 8"],
+  ["FgakZw6K1QQ","StatQuest: PCA, Step-by-Step","21:58","5-1","VL7 slayt 13, 14, 20, 26 · sonra slayt 15–19'daki elle örnek"],
+  ["hZ4a4NgM3u0","Deepia: Autoencoders","11:41","5-1","VL7 slayt 28–39"],
+  ["4b5d3muPQmA","StatQuest: K-means clustering","8:30","5-1","VL7 slayt 41–55"]
 ];
 var GKIU = [
   [1, "Python/NumPy-Tutorial (bewertet değil)", "29.10.", [["Notebook", "ex_01_introduction (bwJupyter'a yine de ver)", .5, "test turu, puana girmez"]]],
@@ -1361,7 +1361,7 @@ function buildItems(){
   });
   I.G.filter(function(it){ return it.k === "a" && it.opt; }).forEach(gPush);
   /* GKI (Grundlagen der KI, WS26/27): her Übung = Teori Aufgabe'ları + Jupyter notebook (bwJupyter'a teslim) */
-  G.E.push({key:"KV", name:"Vorlesung", sub:"Pazartesi dersleri · slaytlar + videolar", opt:false});
+  G.E.push({key:"KV", name:"Vorlesung", sub:"Pazartesi dersleri · slaytlar", opt:false});
   GKIV.forEach(function(v, i){
     I.E.push({id:"Kv"+(i+1), c:"E", g:"KV", k:"f", lab:"Sayfa", t:"Vorlesung "+(i+1)+" · "+v[0], w:FW, note:v[1]+" · slaytlar", ub:0});
     KVID.forEach(function(x){
