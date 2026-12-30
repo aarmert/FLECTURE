@@ -1373,9 +1373,13 @@ function buildItems(){
   });
   /* sırada: video, ilk gerektiği Aufgabe'den hemen önce */
   function gPush(it){ gVid.forEach(function(v){ if (v.pre === it.id) Q.G.push(v.id); }); Q.G.push(it.id); }
-  ["A6","A4","A5","A3","A1","A2"].forEach(function(bk){
-    I.G.filter(function(it){ return it.k === "a" && it.g === "G"+bk && !it.opt; }).forEach(gPush);
-  });
+  /* sıra: önce bağımsız HF blokları (Leitungen, S-Parameter), sonra A1'in sınavda çok puan getirenleri (Rauschen ve
+     sonrası bunlara dayanıyor), sonra Ü7–9; A1'in kalanı en sonda (aynı puan için en çok saat) */
+  function gBlk(bk, f){ I.G.filter(function(it){ return it.k === "a" && it.g === "G"+bk && !it.opt && (!f || f(it)); }).forEach(gPush); }
+  gBlk("A2"); gBlk("A3");
+  gBlk("A1", function(it){ return it.rel === "hoch"; });
+  gBlk("A4"); gBlk("A5"); gBlk("A6");
+  gBlk("A1", function(it){ return it.rel !== "hoch"; });
   I.G.filter(function(it){ return it.k === "a" && it.opt; }).forEach(gPush);
   /* GKI (Grundlagen der KI, WS26/27): her Übung = Teori Aufgabe'ları + Jupyter notebook (bwJupyter'a teslim) */
   G.E.push({key:"KV", name:"Vorlesung", sub:"Pazartesi dersleri · slaytlar", opt:false});
