@@ -1020,14 +1020,14 @@ var VAL = [0, .2, .6, .85, 1];
 var CS = ["F","G","E"];
 var COURSE = {F:"FUB", G:"GDÜ", E:"GKI"};
 var CFG = {
-  F:{start:"2026-12-07", deadline:"2027-02-16", exam:new Date(2027,1,23,11,0), examText:"Salı 23.02.2027 · 11:00 · yazılı", code:"7313706"},
-  G:{start:"2026-12-07", deadline:"2027-03-18", exam:new Date(2027,2,25,8,0), examText:"Perşembe 25.03.2027 · 08:00 · yazılı", code:"7310401"},
-  E:{start:"2026-12-07", deadline:"2027-03-01", exam:new Date(2027,2,8,0,0), examText:"Pazartesi 08.03.2027", code:"2400158"}
+  F:{start:"2026-12-14", deadline:"2027-02-16", exam:new Date(2027,1,23,11,0), examText:"Salı 23.02.2027 · 11:00 · yazılı", code:"7313706"},
+  G:{start:"2026-12-14", deadline:"2027-03-18", exam:new Date(2027,2,25,8,0), examText:"Perşembe 25.03.2027 · 08:00 · yazılı", code:"7310401"},
+  E:{start:"2026-12-14", deadline:"2027-03-01", exam:new Date(2027,2,8,0,0), examText:"Pazartesi 08.03.2027", code:"2400158"}
 };
 /* hours = o dönemin haftalık hedef saati (5 plan gününe bölünür). Plan çizgisi günleri bu saate göre tartar. */
 var BASEH = 20;
 var PERIODS = [
-  {from:"2026-12-07", to:"2026-12-27", hours:20, share:{F:.6, G:.2, E:.2}, days:["F","F","F","G","E"], name:"FUB dönemi · başlangıç", text:"Pzt–Çar FUB · Per GDÜ · Cum GKI"},
+  {from:"2026-12-14", to:"2026-12-27", hours:20, share:{F:.6, G:.2, E:.2}, days:["F","F","F","G","E"], name:"FUB dönemi · başlangıç", text:"Pzt–Çar FUB · Per GDÜ · Cum GKI"},
   {from:"2026-12-28", to:"2027-01-03", hours:15, share:{F:.6, G:0, E:.4}, days:["F","F","F","E","E"], name:"Geçiş haftası", text:"Pzt–Çar FUB · Per–Cum GKI"},
   {from:"2027-01-04", to:"2027-02-22", hours:20, share:{F:.5, G:.3, E:.2}, days:["F","F","FG","G","E"], name:"FUB dönemi", text:"Pzt–Sal FUB · Çar FUB + GDÜ · Per GDÜ · Cum GKI"},
   {from:"2027-02-23", to:"2027-03-08", hours:25, share:{F:0, G:.4, E:.6}, days:["E","E","E","G","G"], name:"GKI dönemi", text:"Pzt–Çar GKI · Per–Cum GDÜ"},
@@ -1041,7 +1041,6 @@ var OFFP = [
   {share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ dönemi · GKI yerine", text:"her gün GDÜ"},
   null
 ];
-var REBASE = {at:"2026-12-28", base:{F:.1374, G:0, E:0}};   /* base: 27.12 sonunda bitirdiğin oran (hist) */
 var DAYMIN = 240;   /* plan birimi: 1 "gün" = 4 saat. O günün gerçek hedefi için dayMin(d), haftanınki için weekMin(d). */
 
 /* ================= yardımcılar ================= */
@@ -1767,20 +1766,11 @@ function cumFrom(c, from, until){ /* [from, until) */
 }
 function cum(c, until){ return cumFrom(c, D(CFG[c].start), until); } /* [start, until) */
 function total(c){ return cum(c, addDays(D(CFG[c].deadline), 1)); }
-/* Plan çizgisi REBASE.at günü, o gün gerçekten bulunduğun yerden (base) yeniden başlar: geçmiş açık borç yazılmaz,
-   kalan iş kalan plan günlerine dağıtılır. Öncesi için çizgi başlangıçtan o noktaya düz gider. */
-function rbBase(c){ return Math.max(0, Math.min(.99, REBASE.base[c] || 0)); }
-function rbLeft(c){ return cumFrom(c, D(REBASE.at), addDays(D(CFG[c].deadline), 1)); }
-function planN(c){ return rbLeft(c) / (1 - rbBase(c)); }                 /* gün farkı ölçeği: %100 kaç plan günü eder */
-function planned(c, at){
-  var rb = D(REBASE.at), b = rbBase(c);
-  if (at <= rb){ var n0 = cum(c, rb); return n0 > 0 ? b * cum(c, at) / n0 : 0; }
-  var n1 = rbLeft(c); return n1 > 0 ? Math.min(1, b + (1 - b) * cumFrom(c, rb, at) / n1) : 1;
-}
+function planned(c, at){ var N = total(c); return N > 0 ? Math.min(1, cum(c, at) / N) : 1; }
 function status(c){
   var t = today(), N = total(c), done = doneFrac(c), plan = planned(c, t);
   var started = t >= D(CFG[c].start);
-  return {N:N, done:done, plan:plan, delta:(done - plan) * planN(c), started:started, deadline:D(CFG[c].deadline)};
+  return {N:N, done:done, plan:plan, delta:(done - plan) * N, started:started, deadline:D(CFG[c].deadline)};
 }
 function deltaBadge(s, c){
   if (!s.started) return '<span class="dl wait">Plan '+dmy(D(CFG[c].start))+' başlıyor</span>';
@@ -1817,7 +1807,7 @@ function buildReport(){
   cs.forEach(function(c){
     var act = active(c), a = act.filter(function(it){ return it.k === "a"; });
     var W = sum(act.map(function(it){ return it.w; })) || 1, avgW = a.length ? sum(a.map(function(it){ return it.w; })) / a.length : 1;
-    N[c] = r4(planN(c)); done[c] = r4(doneFrac(c)); perA[c] = r4(.6 * avgW / W);
+    N[c] = r4(total(c)); done[c] = r4(doneFrac(c)); perA[c] = r4(.6 * avgW / W);
     dl[c] = CFG[c].deadline; ex[c] = key(CFG[c].exam);
   });
   for (var d = s0; d <= end; d = addDays(d, 1)){ var o = {}; cs.forEach(function(c){ o[c] = r4(planned(c, addDays(d, 1))); }); plan[key(d)] = o; }
@@ -2001,7 +1991,7 @@ function renderNow(){
     swWin() +   /* kronometre en üstte: açınca direkt başlat */
     (dec ? win({id:"n-dec", icon:"bulb", title:"GKI kararı · 15.01'e kadar", body:dec}) : "") +
     win({id:"n-st", icon:"chart", title:"Durum · ileri / geri", cls:"lv", body:cs.map(function(c){ return statusRow(c, true); }).join(""),
-      sb:'<span>Dikey çizgi: bugüne kadar plan · 28.12\'de bulunduğun yerden yeniden başlatıldı</span><span class="grow">Sadece hafta içi sayılır · tatil günleri Genel\'de</span>'}) +
+      sb:'<span>Dikey çizgi: bugüne kadar plan</span><span class="grow">Sadece hafta içi sayılır · tatil günleri Genel\'de</span>'}) +
     win({id:"n-sug", icon:"list", title:"Şimdi ne yapsam?", cls:"lv", body:order.length ? order.map(function(c){ return sugBlock(c, 3); }).join("") : '<div class="empty">'+artSafe("done")+'Bütün sınavlar bitti. Geçmiş olsun.</div>',
       sb:'<span>Sıra planın sırası: önce video ve temel, sonra Aufgabe.</span>'}) +
     (mock ? win({id:"n-mock", icon:"clock", title:"Sıradaki deneme", body:mock}) : "");
@@ -2575,7 +2565,7 @@ function st2Note(sp){
       h += call("i", "", '<b>'+nm+(sub ? ' teslim edildi' : ' haftası bitti')+'.</b>'+(behind.length ? ' '+st2Join(behind, ST2LOC)+' gerilik kısmen o haftadan ('+st2D(from)+'–'+st2D(due)+'); önümüzdeki günlerde '+(behind.length > 1 ? 'onlara' : 'ona')+' biraz fazla vakit ayırırsan kapanır.' : ""));
     }
   });
-  h += '<p class="st2-dim st2-ctx">Bağlam: başlangıç 30.11\'den 07.12\'ye kaydı, o haftayı iş yedi. 08.12\'den beri haftada ≈8 saat işe gidiyorsun; buradaki haftalık hedef ona ek. Hedef 28.12 haftasında 15, 04.01\'den itibaren 20, 23.02\'den sonra 25 saat. Fazladan çalıştığın günler seni öne geçirir.</p>';
+  h += '<p class="st2-dim st2-ctx">Bağlam: plan 14.12\'den sayılıyor; kronometre 12.12\'de başladı, ondan önceki hafta işe gitti. 08.12\'den beri haftada ≈8 saat işe gidiyorsun; buradaki haftalık hedef ona ek. Hedef 28.12 haftasında 15, 04.01\'den itibaren 20, 23.02\'den sonra 25 saat. Fazladan çalıştığın günler seni öne geçirir.</p>';
   return '<div class="st2 st2-note">'+h+'</div>';
 }
 
@@ -2690,7 +2680,7 @@ function st2DiffData(sp){
   var t = sp.t, s = sp.s, end = sp.end, cs = courses(), dates = [];
   for (var d = s; d <= end; d = addDays(d, 1)) dates.push(d);
   var kt = key(t), N = {}, cur = {};
-  CS.forEach(function(c){ N[c] = planN(c); cur[c] = status(c).delta; });
+  CS.forEach(function(c){ N[c] = total(c); cur[c] = status(c).delta; });
   var off = state.emfwOff ? state.emfwOff : null;
   var series = CS.map(function(c){
     return dates.map(function(d){
