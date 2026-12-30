@@ -1834,11 +1834,26 @@ function buildReport(){
 /* ================= öneriler ================= */
 function suggestions(c, n){
   var q = queue(c), t = today(), lim = key(addDays(t, -3));
-  var first = q.filter(function(it){ return it.k === "a" ? stage(it) < 2 : stage(it) === 0; });
+  function unf(it){ return it.k === "a" ? stage(it) < 2 : stage(it) === 0; }
+  var first = q.filter(unf);
+  /* kaldığın yer: sırada, içinde hiçbir şeye dokunmadığın ilk bölüm (Übung / Vorlesung). Öncesinde açık kalanlar "boşluk". */
+  var fi = q.length, i = 0;
+  while (i < q.length){
+    var k = qSeg(q[i]), j = i, any = false;
+    while (j < q.length && qSeg(q[j]) === k){ if (stage(q[j]) > 0 || state.at[q[j].id]) any = true; j++; }
+    if (!any){ fi = i; break; }
+    i = j;
+  }
+  var ahead = q.slice(fi).filter(unf), gaps = q.slice(0, fi).filter(unf);
+  if (!ahead.length){ ahead = gaps; gaps = []; }
+  var next = [], na = 0;                                   /* n Aufgabe ve onlardan önceki video / sayfa, en çok n + 3 satır */
+  for (var x = 0; x < ahead.length && na < n && next.length < n + 3; x++){ next.push(ahead[x]); if (ahead[x].k === "a") na++; }
   var due = q.filter(function(it){ return it.k === "a" && stage(it) === 2 && state.at[it.id] && state.at[it.id] <= lim; });
   var timed = first.length ? [] : q.filter(function(it){ return it.k === "a" && stage(it) === 3; });
-  return {next:first.slice(0, n), due:due.slice(0, 2), timed:timed.slice(0, n), left:first.length};
+  var ga = gaps.filter(function(it){ return it.k === "a"; });
+  return {next:next, gaps:ga.slice(0, 2), gapN:ga.length, due:due.slice(0, 2), timed:timed.slice(0, n), left:first.filter(function(it){ return it.k === "a"; }).length};
 }
+function qSeg(it){ return it.c === "G" ? it.g+"/"+it.ub : it.c === "E" && it.g === "KV" ? "V"+(it.vl || String(it.id).replace(/\D/g, "")) : it.g; }
 function bonusWeek(d){ var k = key(d); return MOCKS.filter(function(m){ return m.real && m.from && k >= m.from && k <= m.plan && !(state.mocks[m.id] || {}).sub; })[0] || null; }
 function todayCourse(d){
   if (!isWork(d)) return null;
@@ -1990,9 +2005,10 @@ function statusRow(c, withWeek){
 /* ================= ŞİMDİ ================= */
 function sugBlock(c, n){
   var s = suggestions(c, n), m = model();
-  var h = '<div class="subh"><span class="tag '+c+'">'+COURSE[c]+'</span><span>Sıradaki</span><span class="sp"></span><small>ilk turda kalan '+s.left+'</small></div>';
+  var h = '<div class="subh"><span class="tag '+c+'">'+COURSE[c]+'</span><span>Sıradaki</span><span class="sp"></span><small>ilk turda kalan '+s.left+' Aufgabe</small></div>';
   var rows = s.next.concat(s.timed);
   h += rows.length ? rows.map(function(it){ return itemRow(it, false, true); }).join("") : '<div class="empty">'+artSafe("done")+'İlk tur bitti. Tekrar ve süreli turlara geç.</div>';
+  if (s.gapN) h += '<div class="subh"><span>Geride kalan boşluklar</span><small>işaretsiz ya da sadece Anladım · '+s.gapN+' Aufgabe</small></div>'+s.gaps.map(function(it){ return itemRow(it, false, true); }).join("");
   if (s.due.length) h += '<div class="subh"><span>Tekrar zamanı</span><small>3+ gün önce bakmadan çözdüklerin</small></div>'+s.due.map(function(it){ return itemRow(it, false, true); }).join("");
   return h;
 }
@@ -2007,8 +2023,11 @@ function renderNow(){
     (dec ? win({id:"n-dec", icon:"bulb", title:"GKI kararı · 15.01'e kadar", body:dec}) : "") +
     win({id:"n-st", icon:"chart", title:"Durum · ileri / geri", cls:"lv", body:cs.map(function(c){ return statusRow(c, true); }).join(""),
       sb:'<span>Açık renk: taranan · koyu: bitirdiğin · dikey çizgi: bugüne kadar plan</span><span class="grow">Sadece hafta içi sayılır · tatil günleri Genel\'de</span>'}) +
-    win({id:"n-sug", icon:"list", title:"Şimdi ne yapsam?", cls:"lv", body:order.length ? order.map(function(c){ return sugBlock(c, 3); }).join("") : '<div class="empty">'+artSafe("done")+'Bütün sınavlar bitti. Geçmiş olsun.</div>',
-      sb:'<span>Sıra planın sırası: önce video ve temel, sonra Aufgabe.</span>'}) +
+    win({id:"n-sug", icon:"list", title:"Şimdi ne yapsam?", cls:"lv", body:order.length ? order.map(function(c){
+        return weekCourseMin(c, t) > 0 || weekCourseDone(c, t) > 0 ? sugBlock(c, 3) :
+          '<div class="subh"><span class="tag '+c+'">'+COURSE[c]+'</span><span class="sp"></span><small>bu hafta planda yok</small></div>';
+      }).join("") : '<div class="empty">'+artSafe("done")+'Bütün sınavlar bitti. Geçmiş olsun.</div>',
+      sb:'<span>Sıradaki: kaldığın yerden, önce o Aufgabe\'nin videosu. Atladıkların "boşluklar"da.</span>'}) +
     (mock ? win({id:"n-mock", icon:"clock", title:"Sıradaki deneme", body:mock}) : "");
   swPaint();
 }
