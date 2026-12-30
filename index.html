@@ -275,6 +275,8 @@ fieldset.gb.exam.off .big{color:var(--muted)}
 .pomo .ph{font-size:12.5px;color:var(--muted)}
 .wkh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
 .wkh .num{color:var(--fg)}
+.wkc{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.wkc .num{color:var(--fg);margin-right:8px}
 .manual{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
 .manual .xin{width:auto}
 .manual .xin.mn{width:9ch}
@@ -1022,18 +1024,25 @@ var CFG = {
   G:{start:"2026-12-07", deadline:"2027-03-18", exam:new Date(2027,2,25,8,0), examText:"Perşembe 25.03.2027 · 08:00 · yazılı", code:"7310401"},
   E:{start:"2026-12-07", deadline:"2027-03-01", exam:new Date(2027,2,8,0,0), examText:"Pazartesi 08.03.2027", code:"2400158"}
 };
+/* hours = o dönemin haftalık hedef saati (5 plan gününe bölünür). Plan çizgisi günleri bu saate göre tartar. */
+var BASEH = 20;
 var PERIODS = [
-  {from:"2026-12-07", to:"2027-02-22", share:{F:.6, G:.2, E:.2}, days:["F","F","F","G","E"], name:"FUB dönemi", text:"Pzt–Çar FUB · Per GDÜ · Cum GKI"},
-  {from:"2027-02-23", to:"2027-03-08", share:{F:0, G:.2, E:.8}, days:["E","E","E","E","G"], name:"GKI dönemi", text:"Pzt–Per GKI · Cum GDÜ"},
-  {from:"2027-03-09", to:"2027-03-25", share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ finali", text:"her gün GDÜ"}
+  {from:"2026-12-07", to:"2026-12-27", hours:20, share:{F:.6, G:.2, E:.2}, days:["F","F","F","G","E"], name:"FUB dönemi · başlangıç", text:"Pzt–Çar FUB · Per GDÜ · Cum GKI"},
+  {from:"2026-12-28", to:"2027-01-03", hours:15, share:{F:.6, G:0, E:.4}, days:["F","F","F","E","E"], name:"Geçiş haftası", text:"Pzt–Çar FUB · Per–Cum GKI"},
+  {from:"2027-01-04", to:"2027-02-22", hours:20, share:{F:.5, G:.3, E:.2}, days:["F","F","FG","G","E"], name:"FUB dönemi", text:"Pzt–Sal FUB · Çar FUB + GDÜ · Per GDÜ · Cum GKI"},
+  {from:"2027-02-23", to:"2027-03-08", hours:25, share:{F:0, G:.4, E:.6}, days:["E","E","E","G","G"], name:"GKI dönemi", text:"Pzt–Çar GKI · Per–Cum GDÜ"},
+  {from:"2027-03-09", to:"2027-03-25", hours:25, share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ finali", text:"her gün GDÜ"}
 ];
 /* GKI'den çekilince: o günden sonra geçerli paylar (Cuma FUB+GDÜ yarı yarıya, GKI dönemi GDÜ'ye) */
 var OFFP = [
   {share:{F:.7, G:.3, E:0}, days:["F","F","F","G","FG"], name:"FUB dönemi · GKI'siz", text:"Pzt–Çar FUB · Per GDÜ · Cum FUB + GDÜ"},
+  {share:{F:.7, G:.3, E:0}, days:["F","F","F","G","FG"], name:"Geçiş haftası · GKI'siz", text:"Pzt–Çar FUB · Per GDÜ · Cum FUB + GDÜ"},
+  {share:{F:.7, G:.3, E:0}, days:["F","F","F","G","FG"], name:"FUB dönemi · GKI'siz", text:"Pzt–Çar FUB · Per GDÜ · Cum FUB + GDÜ"},
   {share:{F:0, G:1, E:0}, days:["G","G","G","G","G"], name:"GDÜ dönemi · GKI yerine", text:"her gün GDÜ"},
   null
 ];
-var DAYMIN = 240, WEEKMIN = 1200;
+var REBASE = {at:"2026-12-28", base:{F:.1374, G:0, E:0}};   /* base: 27.12 sonunda bitirdiğin oran (hist) */
+var DAYMIN = 240;   /* plan birimi: 1 "gün" = 4 saat. O günün gerçek hedefi için dayMin(d), haftanınki için weekMin(d). */
 
 /* ================= yardımcılar ================= */
 function D(s){ var p = s.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); }
@@ -1741,18 +1750,37 @@ function period(d){ var k = key(d), P = periodsView(); for (var i = 0; i < P.len
 function courses(){ return state.emfwOff ? ["F","G"] : CS.slice(); }
 function cname(tc){ return String(tc || "").split("").map(function(c){ return COURSE[c]; }).join(" + "); }
 function isWork(d){ var w = d.getDay(); return w !== 0 && w !== 6 && !state.off[key(d)]; }
-function share(c, d){ if (!isWork(d)) return 0; var p = period(d); return p ? p.share[c] || 0 : 0; }
-function cum(c, until){ /* [start, until) */
-  var s = D(CFG[c].start), end = D(CFG[c].deadline), t = 0;
-  for (var d = s; d < until && d <= end; d = addDays(d, 1)) t += share(c, d);
+function pHours(p){ return p && p.hours > 0 ? p.hours : BASEH; }
+function share(c, d){ if (!isWork(d)) return 0; var p = period(d); return p ? (p.share[c] || 0) * pHours(p) / BASEH : 0; }
+function dayMin(d){ return pHours(period(d)) * 12; }                     /* o günün hedefi (dk): haftalık saat / 5 */
+function weekMin(d, full){                                               /* o haftanın hedefi (dk); full: tatiller düşülmeden */
+  var mon = monday(d), t = 0;
+  for (var i = 0; i < 5; i++){ var x = addDays(mon, i); if (period(x) && (full || isWork(x))) t += dayMin(x); }
   return t;
 }
+function weekCourseMin(c, d){ var mon = monday(d), t = 0; for (var i = 0; i < 5; i++) t += share(c, addDays(mon, i)) * DAYMIN; return t; }
+function weekCourseDone(c, d){ var mon = monday(d), t = 0; for (var i = 0; i < 7; i++) t += Number((state.time[key(addDays(mon, i))] || {})[c]) || 0; return t; }
+function cumFrom(c, from, until){ /* [from, until) */
+  var end = D(CFG[c].deadline), t = 0;
+  for (var d = from; d < until && d <= end; d = addDays(d, 1)) t += share(c, d);
+  return t;
+}
+function cum(c, until){ return cumFrom(c, D(CFG[c].start), until); } /* [start, until) */
 function total(c){ return cum(c, addDays(D(CFG[c].deadline), 1)); }
-function planned(c, at){ var N = total(c); return N > 0 ? Math.min(1, cum(c, at) / N) : 1; }
+/* Plan çizgisi REBASE.at günü, o gün gerçekten bulunduğun yerden (base) yeniden başlar: geçmiş açık borç yazılmaz,
+   kalan iş kalan plan günlerine dağıtılır. Öncesi için çizgi başlangıçtan o noktaya düz gider. */
+function rbBase(c){ return Math.max(0, Math.min(.99, REBASE.base[c] || 0)); }
+function rbLeft(c){ return cumFrom(c, D(REBASE.at), addDays(D(CFG[c].deadline), 1)); }
+function planN(c){ return rbLeft(c) / (1 - rbBase(c)); }                 /* gün farkı ölçeği: %100 kaç plan günü eder */
+function planned(c, at){
+  var rb = D(REBASE.at), b = rbBase(c);
+  if (at <= rb){ var n0 = cum(c, rb); return n0 > 0 ? b * cum(c, at) / n0 : 0; }
+  var n1 = rbLeft(c); return n1 > 0 ? Math.min(1, b + (1 - b) * cumFrom(c, rb, at) / n1) : 1;
+}
 function status(c){
   var t = today(), N = total(c), done = doneFrac(c), plan = planned(c, t);
   var started = t >= D(CFG[c].start);
-  return {N:N, done:done, plan:plan, delta:(done - plan) * N, started:started, deadline:D(CFG[c].deadline)};
+  return {N:N, done:done, plan:plan, delta:(done - plan) * planN(c), started:started, deadline:D(CFG[c].deadline)};
 }
 function deltaBadge(s, c){
   if (!s.started) return '<span class="dl wait">Plan '+dmy(D(CFG[c].start))+' başlıyor</span>';
@@ -1789,13 +1817,13 @@ function buildReport(){
   cs.forEach(function(c){
     var act = active(c), a = act.filter(function(it){ return it.k === "a"; });
     var W = sum(act.map(function(it){ return it.w; })) || 1, avgW = a.length ? sum(a.map(function(it){ return it.w; })) / a.length : 1;
-    N[c] = r4(total(c)); done[c] = r4(doneFrac(c)); perA[c] = r4(.6 * avgW / W);
+    N[c] = r4(planN(c)); done[c] = r4(doneFrac(c)); perA[c] = r4(.6 * avgW / W);
     dl[c] = CFG[c].deadline; ex[c] = key(CFG[c].exam);
   });
   for (var d = s0; d <= end; d = addDays(d, 1)){ var o = {}; cs.forEach(function(c){ o[c] = r4(planned(c, addDays(d, 1))); }); plan[key(d)] = o; }
   var mocks = MOCKS.filter(function(m){ var x = state.mocks[m.id] || {}; return cs.indexOf(m.c) >= 0 && (x.score == null || x.score === ""); })
     .map(function(m){ return {name:m.name, plan:m.plan, c:m.c}; });
-  return {v:1, at:new Date().toISOString(), start:PERIODS[0].from, courses:cs, names:COURSE, N:N, done:done, perA:perA, plan:plan, deadline:dl, exam:ex, weekMin:WEEKMIN, emfwOff:state.emfwOff || null, mocks:mocks};
+  return {v:1, at:new Date().toISOString(), start:PERIODS[0].from, courses:cs, names:COURSE, N:N, done:done, perA:perA, plan:plan, deadline:dl, exam:ex, weekMin:weekMin(today()) || BASEH * 60, emfwOff:state.emfwOff || null, mocks:mocks};
 }
 
 /* ================= öneriler ================= */
@@ -1928,7 +1956,7 @@ function renderInfo(){
   var line = t < start ? "Plan Pazartesi "+dmy(start)+" başlıyor. O güne kadar dinlen." :
     !p ? "Bütün sınavlar bitti." :
     !tc ? (state.off[key(t)] ? "Bugün tatil. Çalışırsan ileri geçersin." : "Hafta sonu boş. Çalışırsan ileri geçersin.") :
-    "Bugün önerilen: "+cname(tc)+" · "+(DAYMIN/60)+" saat (istersen başka ders).";
+    "Bugün önerilen: "+cname(tc)+" · "+st2Sa(dayMin(t))+" saat (istersen başka ders).";
   var bwi = bonusWeek(t); if (bwi) line += " Bonus haftası: teslim "+dmy(D(bwi.plan)).replace(/\.$/, "")+" (Bonus sekmesi).";
   $("info").innerHTML = win({id:"info", icon:"clock", title:"FLECTURE — Sayaç",
     body:artSafe("logo")+'<div class="exams">'+["F","E","G"].map(function(c){
@@ -1973,7 +2001,7 @@ function renderNow(){
     swWin() +   /* kronometre en üstte: açınca direkt başlat */
     (dec ? win({id:"n-dec", icon:"bulb", title:"GKI kararı · 15.01'e kadar", body:dec}) : "") +
     win({id:"n-st", icon:"chart", title:"Durum · ileri / geri", cls:"lv", body:cs.map(function(c){ return statusRow(c, true); }).join(""),
-      sb:'<span>Dikey çizgi: bugüne kadar plan</span><span class="grow">Sadece hafta içi sayılır · tatil günleri Genel\'de</span>'}) +
+      sb:'<span>Dikey çizgi: bugüne kadar plan · 28.12\'de bulunduğun yerden yeniden başlatıldı</span><span class="grow">Sadece hafta içi sayılır · tatil günleri Genel\'de</span>'}) +
     win({id:"n-sug", icon:"list", title:"Şimdi ne yapsam?", cls:"lv", body:order.length ? order.map(function(c){ return sugBlock(c, 3); }).join("") : '<div class="empty">'+artSafe("done")+'Bütün sınavlar bitti. Geçmiş olsun.</div>',
       sb:'<span>Sıra planın sırası: önce video ve temel, sonra Aufgabe.</span>'}) +
     (mock ? win({id:"n-mock", icon:"clock", title:"Sıradaki deneme", body:mock}) : "");
@@ -2049,8 +2077,12 @@ function swPaint(){
   el.textContent = fmtClock(p.sess + live);
   el.classList.toggle("brk", p.status === "pause");
   var ph = $("sw-ph"); if (ph) ph.textContent = p.status === "run" ? "Sayıyor · "+COURSE[p.c] : p.status === "pause" ? "Pause · "+COURSE[p.c]+" · Devam'a basınca kaldığı yerden sayar" : (p.msg || "Hazır. Başlat'a bas, sayaç sen bitirene kadar sayar.");
-  var td = $("sw-today"); if (td){ var dm = minutesOn(key(today())) + live / 60000; td.textContent = hrs(dm)+" / "+(DAYMIN/60)+" sa"; var db = $("sw-dbar"); if (db) db.style.width = pct(dm, DAYMIN)+"%"; }
-  var wk = $("sw-week"); if (wk){ var wm = weekMinutes(today()) + live / 60000; wk.textContent = hrs(wm)+" / "+(WEEKMIN/60)+" sa"; var b = $("sw-wbar"); if (b) b.style.width = pct(wm, WEEKMIN)+"%"; }
+  var td = $("sw-today"); if (td){ var dm = minutesOn(key(today())) + live / 60000; var dT = dayMin(today()); td.textContent = hrs(dm)+" / "+st2Sa(dT)+" sa"; var db = $("sw-dbar"); if (db) db.style.width = pct(dm, dT)+"%"; }
+  var wk = $("sw-week"); if (wk){ var wm = weekMinutes(today()) + live / 60000; var wT = weekMin(today()); wk.textContent = hrs(wm)+" / "+st2Sa(wT)+" sa"; var b = $("sw-wbar"); if (b) b.style.width = pct(wm, wT)+"%"; }
+  var by = $("sw-by"); if (by) by.innerHTML = courses().map(function(c){
+    var tg = weekCourseMin(c, today()), dn = weekCourseDone(c, today()) + (p.status === "run" && p.c === c ? live / 60000 : 0);
+    return '<span class="tag '+c+'">'+COURSE[c]+'</span><span class="num">'+st2Sa(dn)+' / '+st2Sa(tg)+' sa'+(tg > 0 && dn >= tg ? " ✓" : "")+'</span>';
+  }).join("");
   var sb = $("sw-go"); if (sb) sb.textContent = p.status === "run" ? "⏸ Pause" : p.status === "pause" ? "▶ Devam" : "▶ Başlat";
   var eb = $("sw-end"); if (eb) eb.disabled = p.status === "idle";
 }
@@ -2064,6 +2096,7 @@ function swWin(){
       '<button class="xbtn def" type="button" data-act="swgo" id="sw-go">Başlat</button><button class="xbtn" type="button" data-act="swend" id="sw-end">Bitir</button></div>'+
       '<span class="ph" id="sw-ph"></span>'+
       '<div class="wkh"><span>Bugün</span><span class="xpbar"><span id="sw-dbar"></span></span><span class="num" id="sw-today"></span><span>Bu hafta</span><span class="xpbar"><span id="sw-wbar"></span></span><span class="num" id="sw-week"></span></div>'+
+      '<div class="wkc" id="sw-by" title="Bu hafta ders başına: kayıtlı / hedef saat"></div>'+
       '<div class="manual"><span>Sayaçsız çalıştıysan:</span><input class="xin mn" id="man-min" type="number" min="-600" max="600" step="5" inputmode="numeric" placeholder="dk" aria-label="Dakika (yanlışsa eksiyle düzelt)"><select class="xin" id="man-c" aria-label="Ders">'+courses().map(function(c){ return '<option value="'+c+'">'+COURSE[c]+'</option>'; }).join("")+'</select><button class="xbtn" type="button" data-act="manadd">Ekle</button></div>'+
       '<span class="res" id="man-msg" aria-live="polite"></span>'+
     '</div></div>',
@@ -2192,7 +2225,7 @@ function updateMocks(){
 function renderGeneral(){
   var t = today(), offs = Object.keys(state.off).filter(function(k){ return state.off[k]; }).sort();
   var prow = periodsView().map(function(p){
-    return '<tr><td>'+dmy(D(p.from))+' – '+dmy(D(p.to))+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.text)+'</td><td class="r num">'+CS.map(function(c){ return COURSE[c]+" %"+Math.round(p.share[c]*100); }).join(" · ")+'</td></tr>';
+    return '<tr><td>'+dmy(D(p.from))+' – '+dmy(D(p.to))+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.text)+'</td><td class="r num">'+pHours(p)+' sa/hafta: '+CS.filter(function(c){ return p.share[c] > 0; }).map(function(c){ return COURSE[c]+" "+st2Num(p.share[c] * pHours(p), 1); }).join(" · ")+'</td></tr>';
   }).join("");
   var crow = CS.map(function(c){
     var s = status(c);
@@ -2203,7 +2236,7 @@ function renderGeneral(){
     statsWindows() +
     win({id:"g-plan", icon:"cal", title:"Plan · tarihler ve haftalık pay", cls:"tbl",
       body:'<table><thead><tr><th>Ders</th><th>Başlangıç</th><th>Hedef</th><th>Sınav</th><th class="r">Toplam pay</th></tr></thead><tbody>'+crow+'</tbody></table>'+
-        '<table><thead><tr><th>Dönem</th><th>Ad</th><th>Önerilen düzen</th><th class="r">Pay</th></tr></thead><tbody>'+prow+'</tbody></table>',
+        '<table><thead><tr><th>Dönem</th><th>Ad</th><th>Önerilen düzen</th><th class="r">Haftalık saat</th></tr></thead><tbody>'+prow+'</tbody></table>',
       sb:'<span>Hedef = sınavdan 7 gün önce; son hafta deneme ve tekrar için tampon.</span>'}) +
     win({id:"g-off", icon:"cal", title:"Tatil ve boş günler",
       body:'<div class="info"><span class="ibadge">i</span><span>Hafta sonu zaten boş. Buraya eklediğin hafta içi günler plandan düşer, çizgi kendini ayarlar.</span></div>'+
@@ -2443,12 +2476,12 @@ function st2Span(){
 function st2Day(k){ var o = state.time[k] || {}, r = {}; CS.forEach(function(c){ r[c] = Math.max(0, Number(o[c]) || 0); }); r.all = sum(CS.map(function(c){ return r[c]; })); return r; }
 function st2Plan(d){ return isWork(d) && !!period(d); }               /* plan günü mü (hafta içi, tatil değil, plan içinde) */
 function st2Week(mon, sp){                                              /* bir haftanın kaydı ve hedefi */
-  var w = {mon:mon, days:[], all:0, target:0, by:{F:0, G:0, E:0}};
+  var w = {mon:mon, days:[], all:0, target:0, by:{F:0, G:0, E:0}, tby:{F:0, G:0, E:0}};
   for (var i = 0; i < 7; i++){
     var d = addDays(mon, i), r = st2Day(key(d)), pl = d >= sp.s && st2Plan(d);
     w.days.push({d:d, r:r, plan:pl, off:!!state.off[key(d)] && i < 5});
     w.all += r.all; CS.forEach(function(c){ w.by[c] += r[c]; });
-    if (pl) w.target += DAYMIN;
+    if (pl){ w.target += dayMin(d); CS.forEach(function(c){ w.tby[c] += share(c, d) * DAYMIN; }); }
   }
   return w;
 }
@@ -2542,7 +2575,7 @@ function st2Note(sp){
       h += call("i", "", '<b>'+nm+(sub ? ' teslim edildi' : ' haftası bitti')+'.</b>'+(behind.length ? ' '+st2Join(behind, ST2LOC)+' gerilik kısmen o haftadan ('+st2D(from)+'–'+st2D(due)+'); önümüzdeki günlerde '+(behind.length > 1 ? 'onlara' : 'ona')+' biraz fazla vakit ayırırsan kapanır.' : ""));
     }
   });
-  h += '<p class="st2-dim st2-ctx">Bağlam: başlangıç 30.11\'den 07.12\'ye kaydı, o haftayı iş yedi. 08.12\'den beri haftada ≈8 saat işe gidiyorsun; buradaki 20 saat ona ek. Fazladan çalıştığın günler seni öne geçirir.</p>';
+  h += '<p class="st2-dim st2-ctx">Bağlam: başlangıç 30.11\'den 07.12\'ye kaydı, o haftayı iş yedi. 08.12\'den beri haftada ≈8 saat işe gidiyorsun; buradaki haftalık hedef ona ek. Hedef 28.12 haftasında 15, 04.01\'den itibaren 20, 23.02\'den sonra 25 saat. Fazladan çalıştığın günler seni öne geçirir.</p>';
   return '<div class="st2 st2-note">'+h+'</div>';
 }
 
@@ -2551,23 +2584,24 @@ function st2ThisWeek(sp){
   var t = sp.t, wk = st2Week(monday(t), sp);
   var rows = wk.days.filter(function(x, i){ return i < 5 || x.r.all > 0; });
   var mx = Math.max.apply(null, rows.map(function(x){ return x.r.all; }).concat([0]));
-  var scale = Math.max(DAYMIN * 1.25, mx);
-  var h = st2Legend("günlük hedef "+(DAYMIN/60)+" sa");
+  var dT = dayMin(t), scale = Math.max(Math.max.apply(null, wk.days.map(function(x){ return dayMin(x.d); })) * 1.25, mx);
+  var h = st2Legend("günlük hedef "+st2Sa(dT)+" sa");
   h += '<div class="st2-rows">'+rows.map(function(x){
     var now = key(x.d) === key(t), fut = x.d > t, wd = (x.d.getDay() + 6) % 7;
     var val = x.off ? "tatil" : fut && !x.r.all ? "" : x.r.all ? st2Dur(x.r.all) : (x.plan ? "0" : "—");
     var tip = ST2DN[wd]+" "+st2D(x.d)+": "+(x.off ? "tatil · " : "")+st2Split(x.r);
     return '<div class="st2-row'+(now ? " st2-rnow" : "")+(fut ? " st2-rfut" : "")+(x.off || wd > 4 ? " st2-roff" : "")+'" title="'+esc(tip)+'">'+
       '<span class="st2-lab"><span class="st2-cur" aria-hidden="true">'+(now ? "▸" : "")+'</span>'+ST2DN[wd]+' '+st2D(x.d)+(now ? '<span class="st2-sr"> (bugün)</span>' : "")+'</span>'+
-      st2Bar(x.r, scale, x.plan ? DAYMIN : 0)+'<span class="st2-val">'+val+'</span></div>';
+      st2Bar(x.r, scale, x.plan ? dayMin(x.d) : 0)+'<span class="st2-val">'+val+'</span></div>';
   }).join("")+'</div>';
   var tg = wk.target;
   h += '<div class="st2-row st2-tot" title="'+esc(st2Split(wk.by))+'"><span class="st2-lab">Toplam</span>'+st2Bar(wk.by, Math.max(tg * 1.25, wk.all, 1), tg)+
     '<span class="st2-val">'+st2Sa(wk.all)+(tg ? ' / '+st2Sa(tg) : "")+' sa</span></div>';
-  h += '<p class="st2-dim">'+(wk.all >= 1 ? CS.filter(function(c){ return wk.by[c] >= 1; }).map(function(c){ return COURSE[c]+" "+st2Dur(wk.by[c]); }).join(" · ")+". " : "")+
-    (wk.all < 1 ? "Bu hafta henüz süre kaydı yok. Kronometreyle çalıştıkça her gün kendi satırında dolar; kesikli çizgi günlük "+(DAYMIN/60)+" saat." :
+  h += '<p class="st2-dim">'+(tg ? "Ders başına kayıtlı / hedef: "+CS.filter(function(c){ return wk.by[c] >= 1 || wk.tby[c] > 0; }).map(function(c){ return '<span class="st2-nw">'+COURSE[c]+' <b>'+st2Sa(wk.by[c])+'</b>/'+st2Sa(wk.tby[c])+'</span>'; }).join(" · ")+" sa. " :
+      wk.all >= 1 ? CS.filter(function(c){ return wk.by[c] >= 1; }).map(function(c){ return COURSE[c]+" "+st2Dur(wk.by[c]); }).join(" · ")+". " : "")+
+    (wk.all < 1 ? "Bu hafta henüz süre kaydı yok. Kronometreyle çalıştıkça her gün kendi satırında dolar; kesikli çizgi günlük "+st2Sa(dT)+" saat." :
       tg && wk.all >= tg ? "Haftalık hedef tamam ✓" : tg ? "Hedefe "+st2Sa(tg - wk.all)+" sa kaldı." : "")+
-    (tg && tg < WEEKMIN ? " Bu hafta tatil var, hedef "+st2Sa(tg)+" sa." : "")+'</p>';
+    (tg && tg < weekMin(t, true) ? " Bu hafta tatil var, hedef "+st2Sa(tg)+" sa." : "")+'</p>';
   return h;
 }
 
@@ -2606,7 +2640,7 @@ function st2Cal(){
       var r = st2Day(key(d)), now = key(d) === key(t), fut = d > t, off = i > 4 || !!state.off[key(d)];
       ws += r.all; tot += r.all; CS.forEach(function(c){ by[c] += r[c]; });
       if (r.all >= 1){ nd++; if (!best || r.all > best.v) best = {v:r.all, d:d}; }
-      var sc = Math.max(DAYMIN, r.all), seg = "";
+      var sc = Math.max(dayMin(d), r.all), seg = "";
       CS.forEach(function(c){ if (r[c] > 0) seg += '<span class="st2-seg '+c+'" style="width:'+(r[c] / sc * 100).toFixed(2)+'%"></span>'; });
       var v = calVal(r.all), wh = wd[key(d)] || 0;
       if (wh > 0){ wws += wh; wtot += wh; wnd++; }
@@ -2624,7 +2658,7 @@ function st2Cal(){
       CS.filter(function(c){ return by[c] >= 1; }).map(function(c){ return COURSE[c]+" "+st2Dur(by[c]); }).join(" · ")+"." :
     "Bu ay süre kaydı yok.")+
     (wtot > 0 ? ' <span class="wl">İş (Work log): '+st2Num(wtot, 1)+' sa, '+wnd+' gün.</span>' : "")+
-    ' Hücrenin altındaki çizgi günlük '+(DAYMIN/60)+' saate göre dolar.</p>';
+    ' Hücrenin altındaki çizgi o günün hedef saatine göre dolar.</p>';
   return h;
 }
 
@@ -2633,7 +2667,7 @@ function st2Weeks(sp){
   var weeks = [];
   for (var m = monday(sp.s); m <= sp.end; m = addDays(m, 7)) weeks.push(st2Week(m, sp));
   var mx = Math.max.apply(null, weeks.map(function(w){ return w.all; }).concat([0]));
-  var scale = Math.max(WEEKMIN * 1.25, mx), cur = key(monday(sp.t));
+  var scale = Math.max(Math.max.apply(null, weeks.map(function(w){ return w.target; }).concat([BASEH * 60])) * 1.25, mx), cur = key(monday(sp.t));
   var h = st2Legend("haftalık hedef");
   h += '<div class="st2-rows">'+weeks.map(function(w, i){
     var now = key(w.mon) === cur;
@@ -2656,7 +2690,7 @@ function st2DiffData(sp){
   var t = sp.t, s = sp.s, end = sp.end, cs = courses(), dates = [];
   for (var d = s; d <= end; d = addDays(d, 1)) dates.push(d);
   var kt = key(t), N = {}, cur = {};
-  CS.forEach(function(c){ N[c] = total(c); cur[c] = status(c).delta; });
+  CS.forEach(function(c){ N[c] = planN(c); cur[c] = status(c).delta; });
   var off = state.emfwOff ? state.emfwOff : null;
   var series = CS.map(function(c){
     return dates.map(function(d){
