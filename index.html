@@ -2095,7 +2095,24 @@ function addTime(c, ms, when){
   o[c] = r1(Math.min(1440, (Number(o[c]) || 0) + ms / 60000));
   state.time[k] = o;
 }
-function swAdd(p, c, ms, when){ addTime(c, ms, when); p.sess += ms; p.by = p.by || {}; p.by[c] = (p.by[c] || 0) + ms; }
+function swAdd(p, c, ms, when){
+  addTime(c, ms, when); p.sess += ms; p.by = p.by || {}; p.by[c] = (p.by[c] || 0) + ms;
+  if (ms > 0){ var k = key(when || new Date()); p.log = p.log || {}; p.log[k] = p.log[k] || {}; p.log[k][c] = (p.log[k][c] || 0) + ms; }   /* Sil için: bu oturum hangi güne ne yazdı */
+}
+/* oturumun yazdığı süreyi geri al (Sil). Eski oturumda p.log yoksa p.by bugünden düşülür. */
+function swUndo(p){
+  var by = p.by || {}, log = JSON.parse(JSON.stringify(p.log || {})), got = {}, tk = key(today());
+  Object.keys(log).forEach(function(k){ Object.keys(log[k]).forEach(function(c){ got[c] = (got[c] || 0) + log[k][c]; }); });
+  Object.keys(by).forEach(function(c){ var rest = by[c] - (got[c] || 0); if (rest > 1000){ log[tk] = log[tk] || {}; log[tk][c] = (log[tk][c] || 0) + rest; } });   /* log'da olmayan kısım (eski oturum, elle eklenen ara) bugünden düşülür */
+  Object.keys(log).forEach(function(k){
+    var o = Object.assign({}, state.time[k] || {});
+    Object.keys(log[k]).forEach(function(c){
+      var v = r1((Number(o[c]) || 0) - log[k][c] / 60000);
+      o[c] = v > 0.05 ? v : 0;   /* anahtar kalır: senkron farkı gün anahtarı üzerinden taşır */
+    });
+    state.time[k] = o;
+  });
+}
 function swLog(p, upto){ if (upto > p.seg) swAdd(p, p.c, upto - p.seg, new Date(p.seg)); p.seg = upto; }
 function minutesOn(k){ var o = state.time[k] || {}; return sum(CS.map(function(c){ return Number(o[c]) || 0; })); }
 function weekMinutes(d){ var mon = monday(d), t = 0; for (var i = 0; i < 7; i++) t += minutesOn(key(addDays(mon, i))); return t; }
@@ -2195,6 +2212,7 @@ function swPaint(){
   }).join("");
   var sb = $("sw-go"); if (sb) sb.textContent = p.status === "run" ? "⏸ Pause" : p.status === "pause" ? "▶ Devam" : "▶ Başlat";
   var eb = $("sw-end"); if (eb) eb.disabled = p.status === "idle";
+  var xb = $("sw-drop"); if (xb) xb.disabled = p.status === "idle";
 }
 function swWin(){
   var p = sw();
@@ -2206,7 +2224,7 @@ function swWin(){
   return win({id:"n-sw", icon:"clock", title:"Kronometre · çalışma süresi", open:p.status !== "idle" || !!p.gap,
     body:gap+'<div class="pomo"><span class="clock num" id="sw-clock">0:00:00</span><div class="ctl">'+
       '<div class="row"><select class="xin" id="sw-c" style="width:auto" aria-label="Ders">'+courses().concat(courses().indexOf(p.c) < 0 ? [p.c] : []).map(function(c){ return '<option value="'+c+'"'+(p.c === c ? " selected" : "")+'>'+COURSE[c]+'</option>'; }).join("")+'</select>'+
-      '<button class="xbtn def" type="button" data-act="swgo" id="sw-go">Başlat</button><button class="xbtn" type="button" data-act="swend" id="sw-end">Bitir</button></div>'+
+      '<button class="xbtn def" type="button" data-act="swgo" id="sw-go">Başlat</button><button class="xbtn" type="button" data-act="swend" id="sw-end">Bitir</button><button class="xbtn" type="button" data-act="swdrop" id="sw-drop" title="Bu oturumu çalışma süresine yazmadan sıfırla">Sil</button></div>'+
       '<span class="ph" id="sw-ph"></span>'+pmRow+
       '<div class="wkh"><span>Bugün</span><span class="xpbar"><span id="sw-dbar"></span></span><span class="num" id="sw-today"></span><span>Bu hafta</span><span class="xpbar"><span id="sw-wbar"></span></span><span class="num" id="sw-week"></span></div>'+
       '<div class="wkc" id="sw-by" title="Bu hafta ders başına: kayıtlı / hedef saat"></div>'+
@@ -3383,7 +3401,7 @@ document.addEventListener("click", function(e){
     var p = sw(), now = Date.now(), sel = $("sw-c"), hadGap = !!p.gap; if (sel && p.status !== "run") p.c = sel.value;
     var pmS = pm(p); pmAudio();
     if (p.status === "run"){ swLog(p, now); p.status = "pause"; pmS.acc += now - pmS.t0; save(); }
-    else { if (p.status === "idle"){ p.sess = 0; p.by = {}; p.msg = ""; pmS.acc = 0; pmS.n = 0; } p.seg = now; p.last = now; p.status = "run"; pmS.t0 = now; pmS.bend = 0; pmS.ready = false; }
+    else { if (p.status === "idle"){ p.sess = 0; p.by = {}; p.log = {}; p.msg = ""; pmS.acc = 0; pmS.n = 0; } p.seg = now; p.last = now; p.status = "run"; pmS.t0 = now; pmS.bend = 0; pmS.ready = false; }
     saveUi(); if (hadGap) renderTab(activeTab); else swPaint();
   }
   else if (act === "swend"){
@@ -3392,7 +3410,16 @@ document.addEventListener("click", function(e){
     var by = q.by || {}, parts = CS.filter(function(c){ return by[c] >= 60000; }).map(function(c){ return COURSE[c]+" "+hrs(by[c] / 60000); });
     q.msg = q.sess > 0 ? "Son oturum "+hrs(q.sess / 60000)+(parts.length > 1 ? " ("+parts.join(", ")+")" : parts.length ? " · "+COURSE[CS.filter(function(c){ return by[c] >= 60000; })[0]] : "")+" yazıldı." : "";
     var pmE = pm(q); pmE.acc = 0; pmE.n = 0; pmE.bend = 0; pmE.ready = false;
-    q.status = "idle"; q.sess = 0; q.by = {}; q.seg = 0; save(); saveUi(); renderTab(activeTab);
+    q.status = "idle"; q.sess = 0; q.by = {}; q.log = {}; q.seg = 0; save(); saveUi(); renderTab(activeTab);
+  }
+  else if (act === "swdrop"){
+    var d = sw(), dms = d.sess + (d.status === "run" ? Math.max(0, Date.now() - d.seg) : 0);
+    if (d.status !== "idle" && (dms < 60000 || confirm("Bu oturum ("+hrs(dms / 60000)+") çalışma süresine yazılmadan silinsin mi?"))){
+      swUndo(d);
+      var pmD = pm(d); pmD.acc = 0; pmD.n = 0; pmD.bend = 0; pmD.ready = false;
+      d.msg = dms >= 60000 ? "Oturum silindi, "+hrs(dms / 60000)+" sayılmadı." : "";
+      d.status = "idle"; d.sess = 0; d.by = {}; d.log = {}; d.seg = 0; save(); saveUi(); renderTab(activeTab);
+    }
   }
   else if (act === "pomotog"){
     var pp = sw(), pmT = pm(pp); pmT.on = !pmT.on; pmT.acc = 0; pmT.t0 = Date.now(); pmT.bend = 0; pmT.ready = false; pmT.n = 0;
