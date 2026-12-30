@@ -1250,7 +1250,15 @@ var GKIV = [
   ["Forward Pass und gelernte Merkmale", "16.11. Schäfer"],
   ["Gradienten, Optimierer und Training", "23.11. Schäfer"],
   ["Generalisierung auf neuen Daten", "30.11. Schäfer"],
-  ["Darstellungen und Gruppen lernen (PCA, Autoencoder, Clustering)", "07.12. Neumann"]
+  ["Darstellungen und Gruppen lernen (PCA, Autoencoder, Clustering)", "07.12. Neumann"],
+  ["Dichteschätzung, GMM und EM · latente Variablen, VAE-Vertiefung", "14.12. Neumann"],
+  ["Convolutions und CNNs · Anwendung: Computer Vision", "21.12. Schäfer"],
+  ["RNNs, Encoder/Decoder, NLP · Attention, Transformer und LLMs", "11.01. Schäfer"],
+  ["Markov Decision Processes · bekanntes Modell: planen", "18.01. Neumann"],
+  ["Reinforcement Learning · Anwendung: Robotik", "25.01. Neumann"],
+  ["Graphische Modelle, Bayes/Kalman · HMMs, Filtern und Viterbi", "01.02. Neumann"],
+  ["Suche, Reasoning und Planung · symbolische und logikbasierte KI", "08.02. Schäfer"],
+  ["Allgemeine Fragen · Verbindungen und Wiederholung", "15.02. Schäfer/Neumann"]
 ];
 /* GKI videoları: [YouTube id, başlık, süre, "Übung-Aufgabe" (o Aufgabe'den hemen önce gelir), not].
    Ü4–6 henüz yayınlanmadı: VL6 → Ü4, VL7 → Ü5, CNN → Ü6 tahmin; föyler çıkınca Aufgabe'lere göre düzelt. */
@@ -1386,10 +1394,12 @@ function buildItems(){
     });
   });
   var kq = [];
-  for (var n = 1; n <= GKIU.length; n++){
+  /* sıra: her Übung, yayınlandığı güne kadarki Vorlesung'lardan sonra (Semesterplan, VL1 slaytları) */
+  var KUAFTER = {1:1, 2:3, 3:5, 4:8, 5:10, 6:12, 7:14};
+  for (var n = 1; n <= GKIV.length; n++){
     var v = I.E.filter(function(it){ return it.id === "Kv"+n; })[0]; if (v) kq.push(v.id);
     I.E.filter(function(it){ return it.k === "v" && it.vl === n; }).forEach(function(it){ kq.push(it.id); });
-    I.E.filter(function(it){ return it.ub === n; }).forEach(function(it){ kq.push(it.id); });
+    I.E.filter(function(it){ return it.ub && KUAFTER[it.ub] === n; }).forEach(function(it){ kq.push(it.id); });
   }
   I.E.filter(function(it){ return kq.indexOf(it.id) < 0; }).forEach(function(it){ kq.push(it.id); });
   kq.forEach(function(id){ Q.E.push(id); });
