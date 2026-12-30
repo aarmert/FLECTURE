@@ -2083,16 +2083,60 @@ function swAdd(p, c, ms, when){ addTime(c, ms, when); p.sess += ms; p.by = p.by 
 function swLog(p, upto){ if (upto > p.seg) swAdd(p, p.c, upto - p.seg, new Date(p.seg)); p.seg = upto; }
 function minutesOn(k){ var o = state.time[k] || {}; return sum(CS.map(function(c){ return Number(o[c]) || 0; })); }
 function weekMinutes(d){ var mon = monday(d), t = 0; for (var i = 0; i < 7; i++) t += minutesOn(key(addDays(mon, i))); return t; }
+/* ---- Pomodoro (isteğe bağlı, kronometrenin üstünde): çalışma süresi dolunca kendiliğinden Pause'a geçer, mola bitince haber verir.
+   Süre yine normal kronometre gibi ders başına yazılır; mola sayılmaz. ---- */
+function pm(p){
+  var m = p.pm;
+  if (!m || typeof m !== "object") m = p.pm = {};
+  m.on = !!m.on;
+  m.work = fin(m.work) && m.work >= 5 && m.work <= 120 ? m.work : 25;
+  m.brk = fin(m.brk) && m.brk >= 1 && m.brk <= 60 ? m.brk : 5;
+  m.long = fin(m.long) && m.long >= 1 && m.long <= 90 ? m.long : 15;
+  ["n","acc","t0","bend"].forEach(function(k){ if (!fin(m[k]) || m[k] < 0) m[k] = 0; });
+  m.ready = !!m.ready;
+  return m;
+}
+var pmCtx = null, PM_TITLE = document.title;
+function pmAudio(){ try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!pmCtx) pmCtx = new A(); if (pmCtx.state === "suspended") pmCtx.resume(); } catch(e){} }
+function pmBeep(n){
+  try { if (navigator.vibrate) navigator.vibrate(n > 2 ? [200, 100, 200, 100, 200] : [200, 100, 200]); } catch(e){}
+  try {
+    if (!pmCtx) return;
+    for (var i = 0; i < n; i++){
+      var o = pmCtx.createOscillator(), g = pmCtx.createGain(), t = pmCtx.currentTime + i * .32;
+      o.type = "sine"; o.frequency.value = n > 2 ? 880 : 660;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .26);
+      o.connect(g); g.connect(pmCtx.destination); o.start(t); o.stop(t + .28);
+    }
+  } catch(e){}
+}
+function pmTick(p, now){            /* true dönerse durum değişti */
+  var m = pm(p);
+  if (!m.on) return false;
+  if (p.status === "run"){
+    var W = m.work * 60000, worked = m.acc + (now - m.t0);
+    if (worked < W) return false;
+    var tEnd = Math.min(now, m.t0 + (W - m.acc));
+    swLog(p, tEnd); p.status = "pause";
+    m.acc = 0; m.n++; m.bend = tEnd + (m.n % 4 === 0 ? m.long : m.brk) * 60000; m.ready = false;
+    if (now >= m.bend){ m.bend = 0; m.ready = true; }
+    save(); saveUi(); pmBeep(2);
+    return true;
+  }
+  if (p.status === "pause" && m.bend && now >= m.bend){ m.bend = 0; m.ready = true; saveUi(); pmBeep(3); return true; }
+  return false;
+}
 var swSavedAt = 0;
 function swTick(){
   var p = sw();
-  if (p.status !== "run"){ swPaint(); return; }
+  if (p.status !== "run"){ pmTick(p, Date.now()); swPaint(); return; }
   var now = Date.now();
   if (p.last && now - p.last > GAP){
     swLog(p, p.last); p.status = "pause"; p.gap = {from:p.last, to:now, c:p.c}; saveUi(); save();
     if (activeTab === "simdi") renderNow(); return;
   }
   p.last = now;
+  if (pmTick(p, now)){ swPaint(); return; }
   if (now - p.seg >= 60000){ swLog(p, now); save(true); }
   if (now - swSavedAt > 10000){ swSavedAt = now; saveUi(); }
   swPaint();
@@ -2102,9 +2146,31 @@ function swPaint(){
   var p = sw(), el = $("sw-clock");
   if (!el) return;
   var live = p.status === "run" ? Date.now() - p.seg : 0;
-  el.textContent = fmtClock(p.sess + live);
+  var m = pm(p), nowP = Date.now(), pmTxt = null, ttl = PM_TITLE;
+  if (m.on){
+    var W = m.work * 60000;
+    if (p.status === "run"){
+      el.textContent = fmtClock(Math.max(0, W - m.acc - (nowP - m.t0)) + 999);
+      pmTxt = "Pomodoro "+(m.n + 1)+" · "+COURSE[p.c]+" · bu oturum "+hrs((p.sess + live) / 60000);
+    } else if (p.status === "pause" && m.bend){
+      el.textContent = fmtClock(Math.max(0, m.bend - nowP) + 999);
+      pmTxt = (m.n % 4 === 0 ? "Uzun mola" : "Mola")+" · "+m.n+". pomodoro bitti · mola bitince haber veririm";
+      ttl = "Mola "+fmtClock(Math.max(0, m.bend - nowP) + 999).replace(/^0:/, "")+" · FLECTURE";
+    } else if (p.status === "pause" && m.ready){
+      el.textContent = fmtClock(W);
+      pmTxt = "Mola bitti. Devam'a bas, "+(m.n + 1)+". pomodoro başlar.";
+      ttl = "● Mola bitti · FLECTURE";
+    } else if (p.status === "pause"){
+      el.textContent = fmtClock(Math.max(0, W - m.acc) + 999);
+      pmTxt = "Pause · "+COURSE[p.c]+" · Devam'a basınca bu pomodoro kaldığı yerden sayar";
+    } else {
+      el.textContent = fmtClock(W);
+      pmTxt = p.msg || "Pomodoro açık: "+m.work+" dk çalışma, "+m.brk+" dk mola. Başlat'a bas.";
+    }
+  } else el.textContent = fmtClock(p.sess + live);
+  if (document.title !== ttl) document.title = ttl;
   el.classList.toggle("brk", p.status === "pause");
-  var ph = $("sw-ph"); if (ph) ph.textContent = p.status === "run" ? "Sayıyor · "+COURSE[p.c] : p.status === "pause" ? "Pause · "+COURSE[p.c]+" · Devam'a basınca kaldığı yerden sayar" : (p.msg || "Hazır. Başlat'a bas, sayaç sen bitirene kadar sayar.");
+  var ph = $("sw-ph"); if (ph) ph.textContent = pmTxt != null ? pmTxt : p.status === "run" ? "Sayıyor · "+COURSE[p.c] : p.status === "pause" ? "Pause · "+COURSE[p.c]+" · Devam'a basınca kaldığı yerden sayar" : (p.msg || "Hazır. Başlat'a bas, sayaç sen bitirene kadar sayar.");
   var td = $("sw-today"); if (td){ var dm = minutesOn(key(today())) + live / 60000; var dT = dayMin(today()); td.textContent = hrs(dm)+" / "+st2Sa(dT)+" sa"; var db = $("sw-dbar"); if (db) db.style.width = pct(dm, dT)+"%"; }
   var wk = $("sw-week"); if (wk){ var wm = weekMinutes(today()) + live / 60000; var wT = weekMin(today()); wk.textContent = hrs(wm)+" / "+st2Sa(wT)+" sa"; var b = $("sw-wbar"); if (b) b.style.width = pct(wm, wT)+"%"; }
   var by = $("sw-by"); if (by) by.innerHTML = courses().map(function(c){
@@ -2118,17 +2184,20 @@ function swWin(){
   var p = sw();
   var gap = p.gap ? '<div class="info"><span class="ibadge warn">!</span><span><b>Sayaç '+hm(new Date(p.gap.from))+'\'den beri açık kalmış.</b>Sayfaya '+hrs((p.gap.to - p.gap.from) / 60000)+' bakılmadığı için o kısmı saymadım. Bu sürede çalıştıysan ekle.</span></div>'+
     '<div class="row"><button class="xbtn" type="button" data-act="swgapadd">'+hrs((p.gap.to - p.gap.from) / 60000)+' ekle</button><button class="xbtn" type="button" data-act="swgapno">Hayır, ekleme</button></div>' : "";
+  var m = pm(p);
+  var pmRow = m.on ? '<div class="manual"><span>Pomodoro:</span><input class="xin mn" id="pm-w" type="number" min="5" max="120" step="5" inputmode="numeric" value="'+m.work+'" aria-label="Çalışma süresi (dk)"><span>dk çalışma</span>'+
+    '<input class="xin mn" id="pm-b" type="number" min="1" max="60" step="1" inputmode="numeric" value="'+m.brk+'" aria-label="Mola süresi (dk)"><span>dk mola · her 4.\'de '+m.long+' dk</span></div>' : "";
   return win({id:"n-sw", icon:"clock", title:"Kronometre · çalışma süresi", open:p.status !== "idle" || !!p.gap,
     body:gap+'<div class="pomo"><span class="clock num" id="sw-clock">0:00:00</span><div class="ctl">'+
       '<div class="row"><select class="xin" id="sw-c" style="width:auto" aria-label="Ders">'+courses().concat(courses().indexOf(p.c) < 0 ? [p.c] : []).map(function(c){ return '<option value="'+c+'"'+(p.c === c ? " selected" : "")+'>'+COURSE[c]+'</option>'; }).join("")+'</select>'+
       '<button class="xbtn def" type="button" data-act="swgo" id="sw-go">Başlat</button><button class="xbtn" type="button" data-act="swend" id="sw-end">Bitir</button></div>'+
-      '<span class="ph" id="sw-ph"></span>'+
+      '<span class="ph" id="sw-ph"></span>'+pmRow+
       '<div class="wkh"><span>Bugün</span><span class="xpbar"><span id="sw-dbar"></span></span><span class="num" id="sw-today"></span><span>Bu hafta</span><span class="xpbar"><span id="sw-wbar"></span></span><span class="num" id="sw-week"></span></div>'+
       '<div class="wkc" id="sw-by" title="Bu hafta ders başına: kayıtlı / hedef saat"></div>'+
       '<div class="manual"><span>Sayaçsız çalıştıysan:</span><input class="xin mn" id="man-min" type="number" min="-600" max="600" step="5" inputmode="numeric" placeholder="dk" aria-label="Dakika (yanlışsa eksiyle düzelt)"><select class="xin" id="man-c" aria-label="Ders">'+courses().map(function(c){ return '<option value="'+c+'">'+COURSE[c]+'</option>'; }).join("")+'</select><button class="xbtn" type="button" data-act="manadd">Ekle</button></div>'+
       '<span class="res" id="man-msg" aria-live="polite"></span>'+
     '</div></div>',
-    sb:'<span class="grow">Başlat\'a basınca aynı tuş Pause olur. Pause\'daki süre sayılmaz.</span><button class="xbtn sm" type="button" data-act="calopen">Takvim: gün gün ›</button>'});
+    sb:'<span class="grow">Başlat\'a basınca aynı tuş Pause olur. Pause\'daki süre sayılmaz.</span><button class="xbtn sm" type="button" data-act="pomotog" aria-pressed="'+(m.on ? "true" : "false")+'" title="Süre dolunca kendiliğinden durur, mola bitince haber verir">'+(m.on ? "Pomodoro ✓" : "Pomodoro")+'</button><button class="xbtn sm" type="button" data-act="calopen">Takvim: gün gün ›</button>'});
 }
 
 /* ================= DERS SEKMELERİ ================= */
@@ -3296,8 +3365,9 @@ document.addEventListener("click", function(e){
   }
   else if (act === "swgo"){
     var p = sw(), now = Date.now(), sel = $("sw-c"), hadGap = !!p.gap; if (sel && p.status !== "run") p.c = sel.value;
-    if (p.status === "run"){ swLog(p, now); p.status = "pause"; save(); }
-    else { if (p.status === "idle"){ p.sess = 0; p.by = {}; p.msg = ""; } p.seg = now; p.last = now; p.status = "run"; }
+    var pmS = pm(p); pmAudio();
+    if (p.status === "run"){ swLog(p, now); p.status = "pause"; pmS.acc += now - pmS.t0; save(); }
+    else { if (p.status === "idle"){ p.sess = 0; p.by = {}; p.msg = ""; pmS.acc = 0; pmS.n = 0; } p.seg = now; p.last = now; p.status = "run"; pmS.t0 = now; pmS.bend = 0; pmS.ready = false; }
     saveUi(); if (hadGap) renderTab(activeTab); else swPaint();
   }
   else if (act === "swend"){
@@ -3305,7 +3375,13 @@ document.addEventListener("click", function(e){
     if (q.status === "run") swLog(q, qn);
     var by = q.by || {}, parts = CS.filter(function(c){ return by[c] >= 60000; }).map(function(c){ return COURSE[c]+" "+hrs(by[c] / 60000); });
     q.msg = q.sess > 0 ? "Son oturum "+hrs(q.sess / 60000)+(parts.length > 1 ? " ("+parts.join(", ")+")" : parts.length ? " · "+COURSE[CS.filter(function(c){ return by[c] >= 60000; })[0]] : "")+" yazıldı." : "";
+    var pmE = pm(q); pmE.acc = 0; pmE.n = 0; pmE.bend = 0; pmE.ready = false;
     q.status = "idle"; q.sess = 0; q.by = {}; q.seg = 0; save(); saveUi(); renderTab(activeTab);
+  }
+  else if (act === "pomotog"){
+    var pp = sw(), pmT = pm(pp); pmT.on = !pmT.on; pmT.acc = 0; pmT.t0 = Date.now(); pmT.bend = 0; pmT.ready = false; pmT.n = 0;
+    if (pmT.on) pmAudio();
+    saveUi(); renderTab(activeTab); swPaint();
   }
   else if (act === "swgapadd"){
     var gp = sw(); if (gp.gap){ var gc = CS.indexOf(gp.gap.c) >= 0 ? gp.gap.c : gp.c, gms = gp.gap.to - gp.gap.from; addSpan(gc, gp.gap.from, gp.gap.to); if (gp.status !== "idle"){ gp.sess += gms; gp.by = gp.by || {}; gp.by[gc] = (gp.by[gc] || 0) + gms; } else gp.msg = hrs(gms / 60000)+" "+COURSE[gc]+" eklendi."; gp.gap = null; save(); saveUi(); renderTab(activeTab); }
@@ -3393,6 +3469,12 @@ renderInfo();
 showTab((location.hash || "").replace("#", "") || "simdi");
 if (GH.cfg) ghSync(); else connectDb();
 wlFetch();
+document.addEventListener("change", function(e){
+  var id = e.target && e.target.id; if (id !== "pm-w" && id !== "pm-b") return;
+  var m = pm(sw()), v = Math.round(Number(e.target.value));
+  if (id === "pm-w") m.work = Math.max(5, Math.min(120, v || 25)); else m.brk = Math.max(1, Math.min(60, v || 5));
+  e.target.value = id === "pm-w" ? m.work : m.brk; saveUi(); swPaint();
+});
 setInterval(swTick, 1000);
 setInterval(function(){ $("clock").textContent = hm(new Date()); }, 20000);
 var lastDay = key(today());
