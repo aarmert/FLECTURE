@@ -1362,7 +1362,7 @@ function buildItems(){
     (FUBA[g[0]] || []).forEach(function(x){
       var it;
       if (x[0] === "v"){ var v = VIDS[x[1]-1]; it = {id:"Fv"+x[1], k:"v", lab:"Video "+x[1], t:v[1], w:VW, note:(v[2] ? v[2]+" · " : "")+v[3], url:"https://www.youtube.com/watch?v="+v[0]}; }
-      else if (x[0] === "l") it = {id:"Fl"+x[1], k:"l", lab:"Vorlesung "+x[1], t:x[2], w:x[3], note:"kendi Türkçe desten · FUB_V"+(x[1] < 10 ? "0" : "")+x[1]+".pdf · "+x[4]+" sayfa"};
+      else if (x[0] === "l") it = {id:"Fl"+x[1], k:"l", lab:"V"+x[1], t:x[2], w:x[3], note:"kendi Türkçe desten · FUB_V"+(x[1] < 10 ? "0" : "")+x[1]+".pdf · "+x[4]+" sayfa"};
       else if (x[0] === "f") it = {id:"F"+g[0]+"-f", k:"f", lab:"Sayfa", t:x[1], w:FW, note:"Formelsammlung: sadece Aufgabe'lerde kullanılan formüller"};
       else it = {id:"F"+g[0]+"-"+x[0].slice(1), k:"a", lab:x[0], t:x[1], w:x[2], note:x[3] || ""};
       it.c = "F"; it.g = "F"+g[0]; it.opt = !!g[2]; it.ub = g[0];
